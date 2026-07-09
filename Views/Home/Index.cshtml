@@ -1,0 +1,202 @@
+﻿@{
+    ViewData["Title"] = "Career readiness for students";
+}
+
+<section class="home-hero">
+    <div class="ph-shell home-hero-grid">
+        <div class="home-hero-copy">
+            <span class="ph-eyebrow">AspiraHub</span>
+            <h1 class="ph-h1">Your degree is a start.<br /><em>This is the plan.</em></h1>
+            <p class="ph-lede">
+                AspiraHub reads your field of study and turns it into a semester-by-semester
+                roadmap — the skills to close, the courses that close them, and the jobs
+                already open for people who finish the path.
+            </p>
+            <div class="home-hero-actions">
+                <a class="ph-btn ph-btn-primary" asp-controller="Auth" asp-action="ChooseRole">Start Your Journey</a>
+                <a class="ph-link-quiet" asp-controller="Auth" asp-action="Login">Already have an account? Sign in</a>
+            </div>
+        </div>
+
+        <div class="home-hero-visual" aria-hidden="true">
+            <div class="hh-card">
+                <div class="hh-card-row">
+                    <span class="hh-dot hh-dot-done"></span>
+                    <div>
+                        <div class="hh-stage">Data Structures</div>
+                        <div class="hh-desc">Verified skill milestone</div>
+                    </div>
+                </div>
+                <div class="hh-card-row">
+                    <span class="hh-dot hh-dot-current"></span>
+                    <div>
+                        <div class="hh-stage">System Design — in progress</div>
+                        <div class="hh-desc">3 resources recommended this week</div>
+                    </div>
+                </div>
+                <div class="hh-card-row">
+                    <span class="hh-dot"></span>
+                    <div>
+                        <div class="hh-stage">Internship window</div>
+                        <div class="hh-desc">Opens next semester</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ph-section">
+    <div class="ph-shell">
+        <div class="home-path" role="list" aria-label="How AspiraHub works">
+            <div class="home-path-line" aria-hidden="true"></div>
+
+            <div class="home-path-step" role="listitem">
+                <span class="home-path-num">01</span>
+                <h3 class="ph-h3">Explore</h3>
+                <p>Compare career paths against your degree, interests and current skills before you commit to one.</p>
+            </div>
+            <div class="home-path-step" role="listitem">
+                <span class="home-path-num">02</span>
+                <h3 class="ph-h3">Learn</h3>
+                <p>Get course recommendations that target the exact gap between where you are and where you're headed.</p>
+            </div>
+            <div class="home-path-step" role="listitem">
+                <span class="home-path-num">03</span>
+                <h3 class="ph-h3">Map</h3>
+                <p>Follow a semester-by-semester roadmap that updates as you complete each milestone.</p>
+            </div>
+            <div class="home-path-step" role="listitem">
+                <span class="home-path-num">04</span>
+                <h3 class="ph-h3">Apply</h3>
+                <p>Browse postings from companies hiring for your exact track, and track every application in one place.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ph-section ph-section-alt">
+    <div class="ph-shell home-split">
+        <div class="ph-card home-split-card">
+            <span class="ph-eyebrow">For students</span>
+            <h2 class="ph-h2" style="font-size:1.5rem;margin-top:.7rem;">Stop guessing what's next.</h2>
+            <p class="ph-lede" style="margin-top:.7rem;">
+                One dashboard for your roadmap, skill gaps, saved careers and job applications —
+                built from your actual education level and semester, not a generic checklist.
+            </p>
+            <a class="ph-btn ph-btn-outline" style="margin-top:1.4rem;" asp-controller="Auth" asp-action="ChooseRole">Create a student account</a>
+        </div>
+        <div class="ph-card home-split-card">
+            <span class="ph-eyebrow" style="color:var(--ph-green);background:var(--ph-green-dim);border-color:rgba(31,139,94,0.18);">For companies</span>
+            <h2 class="ph-h2" style="font-size:1.5rem;margin-top:.7rem;">Hire for the roadmap they've already walked.</h2>
+            <p class="ph-lede" style="margin-top:.7rem;">
+                Post roles, see applicants matched by verified skills and roadmap progress, and
+                manage every stage of hiring from a single company dashboard.
+            </p>
+            <a class="ph-btn ph-btn-outline" style="margin-top:1.4rem;" asp-controller="Auth" asp-action="CompanyRegister">Register your company</a>
+        </div>
+    </div>
+</section>
+
+<section class="ph-section home-cta">
+    <div class="ph-shell home-cta-inner">
+        <span class="ph-eyebrow">Get started</span>
+        <h2 class="ph-h2">Your first roadmap takes minutes.</h2>
+        <p class="ph-lede">Answer a few questions about your education and goals — no guesswork required.</p>
+        <div class="home-hero-actions" style="justify-content:center;">
+            <a class="ph-btn ph-btn-primary" asp-controller="Auth" asp-action="ChooseRole">Start Your Journey</a>
+            <a class="ph-link-quiet" asp-controller="Auth" asp-action="Login">Sign in instead</a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .home-hero { padding: 5.5rem 0 4.5rem; overflow: hidden; }
+
+    .home-hero-grid {
+        display: grid;
+        grid-template-columns: 1.1fr .9fr;
+        gap: 3.5rem;
+        align-items: center;
+    }
+
+    .home-hero-actions { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; margin-top: 2rem; }
+
+    .home-hero-visual { display: flex; justify-content: center; }
+
+    .hh-card {
+        width: 100%;
+        max-width: 360px;
+        background: #fff;
+        border: 1px solid var(--ph-line);
+        border-radius: 20px;
+        box-shadow: var(--ph-shadow-lg);
+        padding: 1.4rem 1.5rem;
+    }
+
+    .hh-card-row { display: flex; gap: 12px; padding: .8rem 0; position: relative; }
+    .hh-card-row:not(:last-child) { border-bottom: 1px solid var(--ph-line); }
+
+    .hh-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; background: var(--ph-paper-alt); border: 2px solid var(--ph-line-strong); }
+    .hh-dot-done { background: var(--ph-green); border-color: var(--ph-green); }
+    .hh-dot-current { background: var(--ph-blue); border-color: var(--ph-blue); box-shadow: 0 0 0 4px var(--ph-blue-dim); }
+
+    .hh-stage { font-weight: 600; font-size: .88rem; color: var(--ph-ink); }
+    .hh-desc { font-size: .78rem; color: var(--ph-ink-faint); margin-top: 2px; }
+
+    /* Path / pillars */
+    .home-path {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.6rem;
+    }
+
+    .home-path-line {
+        position: absolute;
+        top: 13px;
+        left: 6%;
+        right: 6%;
+        height: 1px;
+        background: repeating-linear-gradient(90deg, var(--ph-line-strong) 0 8px, transparent 8px 16px);
+        z-index: 0;
+    }
+
+    .home-path-step { position: relative; z-index: 1; }
+
+    .home-path-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px; height: 26px;
+        border-radius: 50%;
+        background: var(--ph-paper);
+        border: 1.5px solid var(--ph-blue);
+        color: var(--ph-blue-deep);
+        font-family: var(--ph-font-mono);
+        font-size: .68rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .home-path-step h3 { margin-bottom: .5rem; }
+    .home-path-step p { font-size: .87rem; line-height: 1.55; color: var(--ph-ink-soft); margin: 0; }
+
+    .home-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+    .home-split-card { padding: 2.2rem 2rem; }
+
+    .home-cta { text-align: center; }
+    .home-cta-inner { max-width: 560px; margin: 0 auto; }
+    .home-cta-inner .ph-lede { margin: .8rem 0 0; }
+
+    @@media (max-width: 980px) {
+        .home-hero-grid { grid-template-columns: 1fr; }
+        .home-hero-visual { order: -1; }
+        .home-path { grid-template-columns: 1fr 1fr; }
+        .home-path-line { display: none; }
+        .home-split { grid-template-columns: 1fr; }
+    }
+    @@media (max-width: 560px) {
+        .home-path { grid-template-columns: 1fr; }
+    }
+</style>

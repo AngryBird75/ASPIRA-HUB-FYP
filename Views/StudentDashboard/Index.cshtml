@@ -1,0 +1,386 @@
+@model AspiraHub.ViewModels.Dashboard.StudentDashboardVM
+@{
+    ViewData["Title"] = "Student Dashboard";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-header-title">Welcome back, @Model.Name!</div>
+        <div class="page-header-sub">Here's your career overview for today</div>
+    </div>
+
+    <!-- PROFILE CARD -->
+    <div class="profile-card">
+        <div class="profile-card-top">
+            <div class="profile-card-left">
+                <div class="profile-big-avatar">
+                    @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+                    {
+                        <img src="@Model.ProfilePicture" alt="@Model.Name" />
+                    }
+                    else
+                    {
+                        <span>@Model.Name.Substring(0, 1).ToUpper()</span>
+                    }
+                </div>
+                <div>
+                    <div class="profile-card-name">@Model.Name</div>
+                    <div class="profile-card-sub">
+                        @Model.EducationLevel
+                        @if (!string.IsNullOrEmpty(Model.UniversityName))
+                        {
+                            <span> • @Model.UniversityName</span>
+                        }
+                    </div>
+                    <div class="profile-card-prog">@Model.Program</div>
+                </div>
+            </div>
+            <div class="key-badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:5px;"><circle cx="8" cy="15" r="4"/><path d="M11 12 20 3M16 5l3 3M13 8l2.5 2.5"/></svg>@Model.UniqueKey</div>
+        </div>
+
+        <div class="profile-chips">
+            @if (Model.Skills.Any())
+            {
+                <div class="chip">
+                    <span class="chip-label">Top Skill</span>
+                    <span class="chip-val">@Model.Skills.First().SkillName (@Model.Skills.First().ProficiencyLevel)</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.Interests))
+            {
+                <div class="chip">
+                    <span class="chip-label">Interest</span>
+                    <span class="chip-val">@Model.Interests.Split(',').First().Trim()</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.Goal))
+            {
+                <div class="chip">
+                    <span class="chip-label">Goal</span>
+                    <span class="chip-val">@Model.Goal</span>
+                </div>
+            }
+        </div>
+
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>Profile Completion</span>
+                <span class="progress-pct">@Model.ProfileCompletion%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width:@Model.ProfileCompletion%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK STATS -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v-16Z"/><path d="M4 18.5A2 2 0 0 1 6 16.5h13"/></svg></div>
+            <div class="stat-val">@Model.CoursesInProgress</div>
+            <div class="stat-label">Courses In Progress</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.4l2.4 2.4 5-5.2"/></svg></div>
+            <div class="stat-val">@Model.CoursesCompleted</div>
+            <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1"/></svg></div>
+            <div class="stat-val">@Model.MatchedJobs</div>
+            <div class="stat-label">Matched Jobs</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10.5l7.2 2.8L13 20.5 21 3Z"/><path d="M10.2 13.3 21 3"/></svg></div>
+            <div class="stat-val">@Model.AppliedJobs</div>
+            <div class="stat-label">Applied Jobs</div>
+        </div>
+        <div class="stat-card teal">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></div>
+            <div class="stat-val">@Model.TotalRoadmaps</div>
+            <div class="stat-label">Roadmaps</div>
+        </div>
+        <div class="stat-card pink">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h5.5L11 21l8-11h-5.5L13 3Z"/></svg></div>
+            <div class="stat-val">@Model.Skills.Count</div>
+            <div class="stat-label">Skills Added</div>
+        </div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    @if (Model.Announcements.Any())
+    {
+        <div class="section-block">
+            <div class="section-title">
+                <span class="section-title-bar"></span>
+                Announcements
+            </div>
+            @foreach (var ann in Model.Announcements)
+            {
+                <div class="announcement-card">
+                    <div class="ann-title">@ann.title</div>
+                    <div class="ann-content">@ann.content</div>
+                    <div class="ann-date">@ann.published_at.ToString("MMM dd, yyyy")</div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- TWO COLUMN ROW -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+        <!-- ROADMAP PROGRESS -->
+        <div class="section-block">
+            <div class="section-header-row">
+                <div class="section-title">
+                    <span class="section-title-bar"></span>
+                    Roadmap Progress
+                </div>
+                @if (Model.EducationLevel != "Graduate")
+                {
+                    <a asp-controller="Roadmap" asp-action="Report" class="btn-sm btn-outline">View Report</a>
+                }
+            </div>
+            @if (Model.EducationLevel == "Graduate")
+            {
+                <div class="roadmap-card" style="opacity:.85;">
+                    <div class="roadmap-info">
+                        <span class="roadmap-emoji"></span>
+                        <div>
+                            <div class="roadmap-title">Roadmap — Coming Soon</div>
+                            <div class="roadmap-sub">We're building a roadmap experience made for graduates </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="roadmap-card">
+                    <div class="roadmap-info">
+                        <span class="roadmap-emoji"></span>
+                        <div>
+                            <div class="roadmap-title">
+                                @(Model.TotalRoadmaps > 0
+                                    ? $"{Model.TotalRoadmaps} Active Roadmap(s)"
+                                    : "No roadmap yet")
+                            </div>
+                            <div class="roadmap-sub">
+                                @(Model.TotalRoadmaps > 0 ? "Keep going!" : "Start your journey →")
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roadmap-pct">@Model.RoadmapProgress%</div>
+                </div>
+                <div class="progress-wrap" style="margin-top:.8rem;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width:@Model.RoadmapProgress%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- SKILLS -->
+        <div class="section-block">
+            <div class="section-title">
+                <span class="section-title-bar"></span>
+                My Skills
+            </div>
+            @if (!Model.Skills.Any())
+            {
+                <div class="empty-state">
+                    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4.2l1.4 2.6h5.8L16.3 12h4.2"/><path d="M5 6.2h14L21 12v5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17V12Z"/></svg></div>
+                    <p>No skills added yet</p>
+                </div>
+            }
+            else
+            {
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                    @foreach (var skill in Model.Skills.Take(5))
+                    {
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--field);border-radius:10px;border:1px solid var(--border);">
+                            <span style="font-size:.85rem;font-weight:600;"> @skill.SkillName</span>
+                            <span class="badge @(skill.ProficiencyLevel == "Advanced" ? "badge-active" : skill.ProficiencyLevel == "Intermediate" ? "badge-pending" : "badge-blue")">
+                                @skill.ProficiencyLevel
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+    </div>
+
+    <!-- TOP MATCHED JOBS -->
+    <div class="section-block">
+        <div class="section-header-row">
+            <div class="section-title">
+                <span class="section-title-bar"></span>
+                Top Matched Jobs
+            </div>
+            <a asp-controller="Job" asp-action="Browse" class="btn-sm btn-outline">View All</a>
+        </div>
+        @if (!Model.TopMatchedJobs.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4.2l1.4 2.6h5.8L16.3 12h4.2"/><path d="M5 6.2h14L21 12v5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17V12Z"/></svg></div>
+                <p>No matched jobs yet. Complete your profile to get matches!</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var job in Model.TopMatchedJobs)
+            {
+                <div class="job-card">
+                    <div class="job-card-left">
+                        <div class="job-title">@job.Title</div>
+                        <div class="job-company"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:4px;"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>@job.Company</div>
+                        <div class="job-meta">
+                            @if (!string.IsNullOrEmpty(job.Location))
+                            {
+                                <span><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:3px;"><path d="M12 21.5s7-6.2 7-11.8a7 7 0 1 0-14 0c0 5.6 7 11.8 7 11.8Z"/><circle cx="12" cy="9.7" r="2.4"/></svg>@job.Location</span>
+                            }
+                            @if (!string.IsNullOrEmpty(job.JobType))
+                            {
+                                <span class="badge badge-blue">@job.JobType</span>
+                            }
+                            @if (job.Deadline.HasValue)
+                            {
+                                <span>⏰ @job.Deadline.Value.ToString("MMM dd")</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="job-card-right">
+                        <div class="match-score @(job.MatchScore >= 70 ? "high" : job.MatchScore >= 40 ? "mid" : "low")">
+                            @job.MatchScore%
+                        </div>
+                        <div class="match-label">Match</div>
+                        <a asp-controller="Job" asp-action="Browse" class="btn-apply">View →</a>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- CAREER TOOLS — UPDATED with correct routes -->
+    <div class="section-block">
+        <div class="section-title">
+            <span class="section-title-bar"></span>
+            Career Tools
+        </div>
+        <div class="tools-grid">
+            <a href="#" class="tool-card" onclick="if (typeof toggleChatPanel === 'function') toggleChatPanel(); return false;">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.2 12H1M23 12h-3.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+                <div class="tool-name">AI Career Counselor</div>
+            </a>
+            <a asp-controller="Career" asp-action="Explore" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2 13 13l-3.8 1.8L11 11Z"/></svg></div>
+                <div class="tool-name">Explore Careers</div>
+            </a>
+            <a asp-controller="Career" asp-action="Compare" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21 8l-9 4.5L3 8l9-4.5Z"/><path d="m3 12 9 4.5 9-4.5M3 16l9 4.5 9-4.5"/></svg></div>
+                <div class="tool-name">Compare Careers</div>
+            </a>
+            <a asp-controller="Roadmap" asp-action="Index" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></div>
+                <div class="tool-name">Career Roadmap</div>
+            </a>
+            <a asp-controller="Career" asp-action="Explore" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1"/></svg></div>
+                <div class="tool-name">Skill Gap Analysis</div>
+            </a>
+            <a asp-controller="Career" asp-action="SavedCareers" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-3.5L5 21V4.5a1 1 0 0 1 1-1Z"/></svg></div>
+                <div class="tool-name">Saved Careers</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- LEARNING SECTION -->
+    <div class="section-block">
+        <div class="section-title">
+            <span class="section-title-bar"></span>
+            Learning
+        </div>
+        <div class="tools-grid" style="grid-template-columns:1fr 1fr;">
+            <a asp-controller="Learning" asp-action="RecommendedCourses" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v-16Z"/><path d="M4 18.5A2 2 0 0 1 6 16.5h13"/></svg></div>
+                <div class="tool-name">Recommended Courses</div>
+            </a>
+            <a asp-controller="Learning" asp-action="MyProgress" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 4 14 2.5-7H21"/></svg></div>
+                <div class="tool-name">My Progress</div>
+            </a>
+            <a asp-controller="Learning" asp-action="Explorer" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 12 5l9.5 4.5-9.5 4.5-9.5-4.5Z"/><path d="M6.5 11.6v4.3c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6v-4.3"/><path d="M21.5 9.5v6"/></svg></div>
+                <div class="tool-name">University Explorer</div>
+            </a>
+            <a asp-controller="Learning" asp-action="CoursesExplorer" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v-16Z"/><path d="M4 18.5A2 2 0 0 1 6 16.5h13"/></svg></div>
+                <div class="tool-name">Courses & Institutes</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- JOBS SECTION — UPDATED -->
+    <div class="section-block">
+        <div class="section-title">
+            <span class="section-title-bar"></span>
+            Jobs
+        </div>
+        <div class="tools-grid" style="grid-template-columns:1fr 1fr;">
+            <a asp-controller="Job" asp-action="Browse" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="1.8"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5"/><path d="M3 12h18"/></svg></div>
+                <div class="tool-name">Browse Jobs</div>
+            </a>
+            <a asp-controller="Job" asp-action="MyApplications" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v13a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20.5v-15A1.5 1.5 0 0 1 7 3.5Z"/><path d="M14 3.5V8h4"/><path d="M9.3 13.5l1.6 1.6 3.4-3.4"/></svg></div>
+                <div class="tool-name">My Applications</div>
+            </a>
+            <a href="#" class="tool-card" style="opacity:.55;cursor:default;" onclick="return false;">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0v4.2c0 .6.2 1.2.6 1.6l.9 1a1 1 0 0 1-.8 1.7H5.3a1 1 0 0 1-.8-1.7l.9-1c.4-.4.6-1 .6-1.6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div>
+                <div class="tool-name">Job Alerts (Coming Soon)</div>
+            </a>
+            <a asp-controller="Job" asp-action="SavedJobs" class="tool-card">
+                <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-3.5L5 21V4.5a1 1 0 0 1 1-1Z"/></svg></div>
+                <div class="tool-name">Saved Jobs</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    @if (Model.RecentNotifications.Any())
+    {
+        <div class="section-block">
+            <div class="section-title">
+                <span class="section-title-bar"></span>
+                Recent Notifications
+            </div>
+            @foreach (var n in Model.RecentNotifications)
+            {
+                <div class="notif-item @(!n.is_read ? "unread" : "")" style="margin-bottom:8px;">
+                    <div class="notif-item-title">@n.title</div>
+                    <div class="notif-item-body">@n.body</div>
+                    <div class="notif-item-time">@n.created_at.ToString("MMM dd, hh:mm tt")</div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script>
+        /* Responsive 2-col grid on mobile */
+        document.querySelectorAll('[style*="grid-template-columns:1fr 1fr"]').forEach(function(el){
+            if(window.innerWidth < 600) el.style.gridTemplateColumns = '1fr';
+        });
+        window.addEventListener('resize', function(){
+            document.querySelectorAll('[style*="grid-template-columns:1fr 1fr"]').forEach(function(el){
+                el.style.gridTemplateColumns = window.innerWidth < 600 ? '1fr' : '1fr 1fr';
+            });
+        });
+    </script>
+}

@@ -1,0 +1,37 @@
+﻿@{
+    ViewData["Title"] = "Privacy Policy";
+}
+
+<section class="ph-section" style="padding-top:4rem;">
+    <div class="ph-shell" style="max-width:760px;">
+        <span class="ph-eyebrow">Legal</span>
+        <h1 class="ph-h1" style="font-size:clamp(1.9rem,4vw,2.6rem);margin-top:.8rem;">Privacy Policy</h1>
+        <p class="ph-lede" style="margin-top:1rem;">
+            AspiraHub collects the information needed to build your roadmap and match you with
+            relevant courses and jobs — nothing more. This page explains what we collect, why,
+            and the choices you have.
+        </p>
+
+        <div class="privacy-body">
+            <h2 class="ph-h3">What we collect</h2>
+            <p>Your education level, degree program, semester, and the skills and interests you tell us about. For companies, your organization details and the roles you post.</p>
+
+            <h2 class="ph-h3">How we use it</h2>
+            <p>To generate your personal roadmap, recommend courses that close real skill gaps, and match you with job postings relevant to your track — and to help companies find candidates who fit their open roles.</p>
+
+            <h2 class="ph-h3">What we don't do</h2>
+            <p>We don't sell your data to third parties, and we don't share your profile with a company unless you apply to one of their roles.</p>
+
+            <h2 class="ph-h3">Your choices</h2>
+            <p>You can update or remove your profile information at any time from your dashboard. Contact us if you'd like your account and associated data deleted entirely.</p>
+        </div>
+
+        <a class="ph-btn ph-btn-outline" style="margin-top:2rem;" asp-controller="Home" asp-action="Index">← Back to home</a>
+    </div>
+</section>
+
+<style>
+    .privacy-body { margin-top: 2.2rem; }
+    .privacy-body h2 { margin-top: 2rem; margin-bottom: .6rem; }
+    .privacy-body p { font-size: .95rem; line-height: 1.7; color: var(--ph-ink-soft); margin: 0; }
+</style>

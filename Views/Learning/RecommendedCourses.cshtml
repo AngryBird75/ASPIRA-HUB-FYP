@@ -1,0 +1,45 @@
+﻿@model AspiraHub.ViewModels.Learning.RecommendedCoursesVM
+@{
+    ViewData["Title"] = "Recommended Courses";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+    <div class="dash-header">
+        <div class="dash-header-left">
+            <div>
+                <div class="dash-welcome">Learning</div>
+                <div class="dash-username">Recommended Courses</div>
+            </div>
+        </div>
+        <div class="dash-header-right">
+            <a asp-controller="StudentDashboard" asp-action="Index" class="logout-btn">← Dashboard</a>
+        </div>
+    </div>
+
+    @if (!Model.Courses.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-1.6-1-4-1.6-6.5-1.6a1 1 0 0 0-1 1v11.6a1 1 0 0 0 1 1c2.5 0 4.9.6 6.5 1.6 1.6-1 4-1.6 6.5-1.6a1 1 0 0 0 1-1V5.9a1 1 0 0 0-1-1c-2.5 0-4.9.6-6.5 1.6Z"/><path d="M12 6.5V19"/></svg></div>
+            <p>No course recommendations yet. Complete a skill gap analysis first!</p>
+            <a asp-controller="Career" asp-action="Explore" class="btn-primary-sm">Explore Careers</a>
+        </div>
+    }
+
+    @foreach (var c in Model.Courses)
+    {
+        <div class="job-card">
+            <div class="job-card-left">
+                <div class="job-title">@c.CourseName</div>
+                <div class="job-company"> @c.InstituteName</div>
+                <div class="job-meta">
+                    <span>⏱ @c.Duration</span>
+                    <span> @c.Fee</span>
+                </div>
+                <div style="font-size:.78rem; color:var(--blue-lt); margin-top:6px;">
+                     @c.Reason
+                </div>
+            </div>
+        </div>
+    }
+</div>

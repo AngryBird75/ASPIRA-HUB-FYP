@@ -1,0 +1,217 @@
+@model AspiraHub.ViewModels.Dashboard.CompanyDashboardVM
+@{
+    ViewData["Title"] = "Company Dashboard";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-header-title">Welcome back, @Model.CompanyName</div>
+        <div class="page-header-sub">Here's how your postings are performing today</div>
+    </div>
+
+    <!-- COMPANY PROFILE CARD -->
+    <div class="profile-card">
+        <div class="profile-card-top">
+            <div class="profile-card-left">
+                <div class="profile-big-avatar">
+                    @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                    {
+                        <img src="@Model.LogoUrl" alt="@Model.CompanyName" />
+                    }
+                    else
+                    {
+                        <span>@Model.CompanyName.Substring(0, 1).ToUpper()</span>
+                    }
+                </div>
+                <div>
+                    <div class="profile-card-name">
+                        @Model.CompanyName
+                        @if (Model.IsVerified)
+                        {
+                            <span class="badge badge-active" style="margin-left:8px;vertical-align:2px;">
+                                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:3px;"><path d="M12 2.8 14 4.5h2.6l1 2.4 2.3 1.2-.3 2.6L21 13l-1.4 2.3.3 2.6-2.3 1.2-1 2.4H14L12 23l-2-1.5H7.4l-1-2.4-2.3-1.2.3-2.6L3 13l1.4-2.3-.3-2.6 2.3-1.2 1-2.4H10Z"/><path d="M8.5 12.4l2.3 2.3 4.7-4.9"/></svg>Verified
+                            </span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Industry))
+                    {
+                        <div class="profile-card-sub">
+                            @Model.Industry
+                            @if (!string.IsNullOrEmpty(Model.Location))
+                            {
+                                <span> • @Model.Location</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+            @if (Model.UnreadNotifications > 0)
+            {
+                <div class="key-badge" style="cursor:pointer;font-family:inherit;letter-spacing:normal;" onclick="toggleNotif()">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px;"><path d="M6 9a6 6 0 0 1 12 0v4.2c0 .6.2 1.2.6 1.6l.9 1a1 1 0 0 1-.8 1.7H5.3a1 1 0 0 1-.8-1.7l.9-1c.4-.4.6-1 .6-1.6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>@Model.UnreadNotifications new
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ── STATS CARDS ───────────────────────────── -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="1.8"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5"/><path d="M3 12h18"/></svg></div>
+            <div class="stat-val">@Model.TotalJobs</div>
+            <div class="stat-label">Total Jobs</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.4l2.4 2.4 5-5.2"/></svg></div>
+            <div class="stat-val">@Model.ActiveJobs</div>
+            <div class="stat-label">Active Jobs</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v13a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20.5v-15A1.5 1.5 0 0 1 7 3.5Z"/><path d="M14 3.5V8h4"/><path d="M9.3 13.5l1.6 1.6 3.4-3.4"/></svg></div>
+            <div class="stat-val">@Model.TotalApplications</div>
+            <div class="stat-label">Total Applications</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
+            <div class="stat-val">@Model.PendingApplications</div>
+            <div class="stat-label">Pending Review</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></div>
+            <div class="stat-val">@Model.TotalViews</div>
+            <div class="stat-label">Total Views</div>
+        </div>
+    </div>
+
+    <!-- ── POST JOB BUTTON ──────────────────────── -->
+    <div class="section-block">
+        <div class="section-header-row">
+            <div class="section-title">My Job Postings</div>
+            <a asp-action="PostJob" class="btn-primary-sm">+ Post New Job</a>
+        </div>
+
+        @if (!Model.Jobs.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4.2l1.4 2.6h5.8L16.3 12h4.2"/><path d="M5 6.2h14L21 12v5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17V12Z"/></svg></div>
+                <p>No jobs posted yet. Post your first job!</p>
+                <a asp-action="PostJob" class="btn-primary-sm">Post a Job</a>
+            </div>
+        }
+
+        <div class="jobs-table-wrap">
+            <table class="jobs-table">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Type</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Views</th>
+                        <th>Applications</th>
+                        <th>Deadline</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var job in Model.Jobs)
+                    {
+                        <tr>
+                            <td class="job-title-cell">@job.Title</td>
+                            <td>
+                                <span class="badge badge-type">@job.JobType</span>
+                            </td>
+                            <td>@job.Location</td>
+                            <td>
+                                <span class="badge @(job.Status == "Active" ? "badge-active" : "badge-closed")">
+                                    @job.Status
+                                </span>
+                            </td>
+                            <td>@job.Views</td>
+                            <td>@job.Applications</td>
+                            <td>
+                                @(job.Deadline.HasValue
+                                    ? job.Deadline.Value.ToString("MMM dd, yyyy")
+                                    : "—")
+                            </td>
+                            <td>
+                                <a asp-action="PostJob" asp-route-id="@job.JobId" class="tbl-btn">Edit</a>
+                                <a asp-action="MyJobs" class="tbl-btn">View All</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── RECENT APPLICATIONS ───────────────────── -->
+    <div class="section-block">
+        <div class="section-header-row">
+            <div class="section-title">Recent Applications</div>
+            <a asp-action="Applications" class="btn-primary-sm">View All</a>
+        </div>
+        @if (!Model.RecentApplications.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4.2l1.4 2.6h5.8L16.3 12h4.2"/><path d="M5 6.2h14L21 12v5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17V12Z"/></svg></div>
+                <p>No applications received yet</p>
+            </div>
+        }
+        @foreach (var app in Model.RecentApplications)
+        {
+            <div class="applicant-card">
+                <div class="applicant-avatar">
+                    @app.StudentName.Substring(0, 1).ToUpper()
+                </div>
+                <div class="applicant-info">
+                    <div class="applicant-name">@app.StudentName</div>
+                    <div class="applicant-job">Applied for: @app.JobTitle</div>
+                    <div class="applicant-date">
+                        @app.AppliedAt.ToString("MMM dd, yyyy hh:mm tt")
+                    </div>
+                </div>
+                <div class="applicant-actions">
+                    <span class="badge @GetStatusBadge(app.Status)">@app.Status</span>
+                    @if (!string.IsNullOrEmpty(app.ResumeUrl))
+                    {
+                        <a href="@app.ResumeUrl" target="_blank" class="tbl-btn">Resume</a>
+                    }
+                    <button class="tbl-btn green"
+                            onclick="updateStatus(@app.ApplicationId, 'Reviewed')">
+                        Review
+                    </button>
+                    <button class="tbl-btn red"
+                            onclick="updateStatus(@app.ApplicationId, 'Rejected')">
+                        Reject
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+</div>
+
+@functions {
+    string GetStatusBadge(string status) => status switch
+    {
+        "Pending" => "badge-pending",
+        "Reviewed" => "badge-active",
+        "Rejected" => "badge-closed",
+        _ => "badge-type"
+    };
+}
+
+@section Scripts {
+    <script>
+        function updateStatus(appId, status) {
+            postJson('/CompanyDashboard/UpdateApplicationStatus', { applicationId: appId, status: status }).then(d => {
+                if (d.success) location.reload();
+                else if (!d._networkError) alert(d.message || 'Failed');
+            });
+        }
+    </script>
+}

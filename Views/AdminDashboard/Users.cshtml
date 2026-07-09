@@ -1,0 +1,142 @@
+﻿@model AspiraHub.ViewModels.Dashboard.AdminUsersListVM
+@{
+    ViewData["Title"] = "Manage Users";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-header-title"> Manage Users</div>
+        <div class="page-header-sub">Search, filter, change roles, activate/deactivate, or permanently delete accounts</div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="section-block">
+        <form method="get" asp-action="Users" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <input type="text" name="search" value="@Model.Search" placeholder="Search by name or email..."
+                   style="flex:1;min-width:220px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+
+            <select name="role" style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;">
+                <option value="All" selected="@(Model.RoleFilter == "All")">All Roles</option>
+                <option value="Student" selected="@(Model.RoleFilter == "Student")">Student</option>
+                <option value="Company" selected="@(Model.RoleFilter == "Company")">Company</option>
+                <option value="Admin" selected="@(Model.RoleFilter == "Admin")">Admin</option>
+            </select>
+
+            <button type="submit" class="btn-sm btn-primary"> Filter</button>
+            <a asp-action="Users" class="btn-sm btn-outline">Reset</a>
+            <span style="margin-left:auto;color:var(--text2);font-size:.8rem;">@Model.TotalCount user(s) found</span>
+        </form>
+    </div>
+
+    <!-- USERS TABLE -->
+    <div class="section-block">
+        @if (!Model.Users.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 5 18.5V20"/><circle cx="9.5" cy="8" r="3.2"/><path d="M19 20v-1.5a3.2 3.2 0 0 0-2.2-3M14.5 4.2a3.2 3.2 0 0 1 0 6.1"/></svg></div>
+                <p>No users match your filters</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Unique Key</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th style="min-width:280px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model.Users)
+                        {
+                            <tr id="user-row-@u.UserId">
+                                <td style="font-weight:600;">@u.Name</td>
+                                <td style="color:var(--text2);font-size:.8rem;">@u.Email</td>
+                                <td style="color:var(--text3);font-size:.75rem;">@u.UniqueKey</td>
+                                <td>
+                                    <select onchange="changeRole(@u.UserId, this.value)"
+                                            style="padding:4px 8px;font-size:.72rem;border-radius:8px;border:1px solid var(--border);background:var(--field);color:var(--text);">
+                                        <option value="Student" selected="@(u.Role == "Student")">Student</option>
+                                        <option value="Company" selected="@(u.Role == "Company")">Company</option>
+                                        <option value="Admin" selected="@(u.Role == "Admin")">Admin</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <span class="badge @(u.IsActive ? "badge-active" : "badge-closed")" id="status-badge-@u.UserId">
+                                        @(u.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td style="color:var(--text2);font-size:.8rem;">@u.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                        <button onclick="toggleUser(@u.UserId)"
+                                                style="padding:4px 12px;font-size:.72rem;border-radius:20px;cursor:pointer;border:1px solid;
+                                            @(u.IsActive ? "background:rgba(224,87,91,.1);color:#e0575b;border-color:rgba(224,87,91,.25);" : "background:rgba(47,168,118,.1);color:#2fa876;border-color:rgba(47,168,118,.25);")">
+                                            @(u.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                        <button onclick="deleteUser(@u.UserId, '@u.Name.Replace("'", "\\'")')"
+                                                style="padding:4px 12px;font-size:.72rem;border-radius:20px;cursor:pointer;border:1px solid rgba(224,87,91,.4);background:rgba(224,87,91,.15);color:#e0575b;">
+                                             Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PAGINATION -->
+            @if (Model.TotalPages > 1)
+            {
+                <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <a asp-action="Users" asp-route-search="@Model.Search" asp-route-role="@Model.RoleFilter" asp-route-page="@p"
+                           class="btn-sm @(p == Model.Page ? "btn-primary" : "btn-outline")">@p</a>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleUser(userId) {
+            postJson('/AdminDashboard/ToggleUser', { userId }).then(d => {
+                if (d.success) location.reload();
+                else if (!d._networkError) alert(d.message || 'Could not update user');
+            });
+        }
+
+        function changeRole(userId, newRole) {
+            if (!confirm('Change this user\'s role to ' + newRole + '?')) { return; }
+            postJson('/AdminDashboard/ChangeUserRole', { userId, newRole }).then(d => {
+                if (d.success) location.reload();
+                else if (!d._networkError) alert(d.message || 'Could not change role');
+            });
+        }
+
+        function deleteUser(userId, name) {
+            if (!confirm('Permanently delete "' + name + '" and all their data (skills, roadmaps, applications, jobs)? This cannot be undone.')) return;
+            postJson('/AdminDashboard/DeleteUser', { userId }).then(d => {
+                if (d.success) {
+                    var row = document.getElementById('user-row-' + userId);
+                    if (row) row.remove();
+                } else if (!d._networkError) {
+                    alert(d.message || 'Could not delete this user.');
+                }
+            });
+        }
+    </script>
+}

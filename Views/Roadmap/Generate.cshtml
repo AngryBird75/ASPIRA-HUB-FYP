@@ -1,0 +1,183 @@
+﻿@model AspiraHub.ViewModels.Roadmap.GenerateRoadmapVM
+@{
+    ViewData["Title"] = "Generate Roadmap";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<style>
+    .type-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .type-card {
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 12px;
+        text-align: center;
+        cursor: pointer;
+        background: var(--bg-field);
+        transition: .2s;
+    }
+
+        .type-card input {
+            display: none;
+        }
+
+        .type-card .icon {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .type-card .name {
+            font-weight: 700;
+            font-size: .88rem;
+        }
+
+        .type-card .desc {
+            font-size: .72rem;
+            color: var(--text-2);
+            margin-top: 4px;
+        }
+
+        .type-card:has(input:checked) {
+            border-color: var(--blue);
+            background: var(--blue-dim);
+            box-shadow: 0 0 0 2px var(--border-blue);
+        }
+
+    .duration-pills {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .duration-pill {
+        border: 1.5px solid var(--border);
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: .82rem;
+        cursor: pointer;
+        background: var(--bg-field);
+    }
+
+        .duration-pill input {
+            display: none;
+        }
+
+        .duration-pill:has(input:checked) {
+            border-color: var(--orange);
+            background: var(--orange-dim);
+            color: var(--orange-lt);
+            font-weight: 700;
+        }
+</style>
+
+<div class="dashboard-page">
+
+    <div class="dash-header">
+        <div class="dash-header-left">
+            <div>
+                <div class="dash-welcome">Roadmap & Progress</div>
+                <div class="dash-username">Generate New Roadmap</div>
+            </div>
+        </div>
+        <div class="dash-header-right">
+            <a asp-action="Index" class="logout-btn">← Back</a>
+        </div>
+    </div>
+
+    <div class="auth-card" style="max-width:560px; margin:0;">
+        <div asp-validation-summary="All" class="alert alert-error"></div>
+
+        <form asp-action="Generate" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+
+            <div class="field-wrap" id="careerFieldWrap">
+                <label class="field-label">Choose a Career Goal <span id="careerOptionalTag" style="display:none;color:var(--text-2);font-weight:400;">(optional for Education-only roadmaps)</span></label>
+                @if (Model.ShowingUnfilteredCareers)
+                {
+                    <div class="alert alert-info" style="margin-bottom:10px; font-size:13px;">
+                        Add your interests and skills in your profile so this list only shows careers relevant to you.
+                    </div>
+                }
+                <select asp-for="CareerId" class="field-select" id="careerSelect">
+                    <option value="">-- Select Career --</option>
+                    @foreach (var c in Model.AvailableCareers)
+                    {
+                        <option value="@c.CareerId">@c.Title</option>
+                    }
+                </select>
+                <span asp-validation-for="CareerId" class="field-error"></span>
+            </div>
+
+            <div class="field-wrap">
+                <label class="field-label">Roadmap Type — all three are different, pick the one that fits your needs</label>
+                <div class="type-cards">
+                    <label class="type-card">
+                        <input type="radio" asp-for="RoadmapType" value="Career" onchange="toggleCareerField()" />
+                        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="1.8"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5M3 12.5h18"/></svg></span>
+                        <span class="name">Career</span>
+                        <span class="desc">Sirf job/skill focused</span>
+                    </label>
+                    <label class="type-card">
+                        <input type="radio" asp-for="RoadmapType" value="Education" onchange="toggleCareerField()" />
+                        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5-10 4.5-10-4.5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M21 9.5v6"/></svg></span>
+                        <span class="name">Education</span>
+                        <span class="desc">Focused only on academics/degree — no need to select a career</span>
+                    </label>
+                    <label class="type-card">
+                        <input type="radio" asp-for="RoadmapType" value="Mixed" checked onchange="toggleCareerField()" />
+                        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h6a4 4 0 0 0 4-4V9.5"/></svg></span>
+                        <span class="name">Mixed</span>
+                        <span class="desc">Dono sath sath</span>
+                    </label>
+                </div>
+                <span asp-validation-for="RoadmapType" class="field-error"></span>
+            </div>
+
+            <div class="field-wrap">
+                <label class="field-label">How much time do you have? (target duration)</label>
+                <div class="duration-pills">
+                    @foreach (var m in new[] { 3, 6, 9, 12, 18, 24 })
+                    {
+                        <label class="duration-pill">
+                            <input type="radio" asp-for="DurationMonths" value="@m" checked="@(m == 6)" />
+                            @m Months
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="DurationMonths" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn-primary">Generate Roadmap →</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleCareerField() {
+            var type = document.querySelector('input[name="RoadmapType"]:checked').value;
+            var select = document.getElementById('careerSelect');
+            var optionalTag = document.getElementById('careerOptionalTag');
+
+            // The field always stays visible (a student choosing "Education"
+            // may still want to pick a career goal for context) — we only
+            // toggle whether picking one is mandatory.
+            if (type === 'Education') {
+                select.removeAttribute('required');
+                optionalTag.style.display = 'inline';
+            } else {
+                select.setAttribute('required', 'required');
+                optionalTag.style.display = 'none';
+            }
+        }
+        // run once on load in case the browser restored a previous selection
+        toggleCareerField();
+    </script>
+}

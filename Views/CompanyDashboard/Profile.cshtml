@@ -1,0 +1,105 @@
+﻿@model AspiraHub.ViewModels.Dashboard.CompanyProfileEditVM
+@{
+    ViewData["Title"] = "Company Profile";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <div class="page-header">
+        <div class="page-header-title"> Company Profile</div>
+        <div class="page-header-sub">Keep your company information up to date so students and admins see accurate details</div>
+    </div>
+
+    @if (TempData["ProfileSaved"] != null)
+    {
+        <div class="section-block" style="border-color:rgba(47,168,118,.4);color:#2fa876;font-size:.85rem;">
+             @TempData["ProfileSaved"]
+        </div>
+    }
+
+    <div class="section-block">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span class="badge @(Model.IsVerified ? "badge-active" : "badge-closed")">
+                @(Model.IsVerified ? " Verified Company" : "⏳ Not Verified Yet")
+            </span>
+            @if (!Model.IsVerified)
+            {
+                <span style="color:var(--text2);font-size:.8rem;">Verification is reviewed and approved by Admin — you cannot self-verify.</span>
+            }
+            <span style="margin-left:auto;color:var(--text2);font-size:.8rem;"> @Model.UniqueKey • Joined @Model.CreatedAt.ToString("MMM dd, yyyy")</span>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="section-block" style="border-color:rgba(224,87,91,.4);">
+            <ul style="color:#e0575b;margin:0;padding-left:18px;font-size:.85rem;">
+                @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@err.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form method="post" asp-action="Profile">
+        <div class="section-block">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div>
+                    <label class="field-label">Company Name *</label>
+                    <input asp-for="CompanyName"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">Email</label>
+                    <input value="@Model.Email" disabled
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);opacity:.6;color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">Industry</label>
+                    <input asp-for="Industry" placeholder="e.g. Information Technology"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">Location</label>
+                    <input asp-for="Location" placeholder="e.g. Gujranwala, Punjab"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">Website</label>
+                    <input asp-for="Website" placeholder="https://company.com"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">Logo URL</label>
+                    <input asp-for="LogoUrl" placeholder="https://.../logo.png"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">Employee Count</label>
+                    <select asp-for="EmployeeCount" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;">
+                        <option value="">Select range</option>
+                        <option value="1-10">1-10</option>
+                        <option value="11-50">11-50</option>
+                        <option value="51-200">51-200</option>
+                        <option value="201-500">201-500</option>
+                        <option value="500+">500+</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label">Founded Year</label>
+                    <input asp-for="FoundedYear" type="number" min="1900" max="2100"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div style="grid-column:1/-1;">
+                    <label class="field-label">Description</label>
+                    <textarea asp-for="Description" rows="5" placeholder="Tell students about your company..."
+                              style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;resize:vertical;"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-sm btn-primary" style="padding:10px 24px;"> Save Changes</button>
+    </form>
+</div>

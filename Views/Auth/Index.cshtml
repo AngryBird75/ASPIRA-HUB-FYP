@@ -1,0 +1,218 @@
+﻿@{
+    ViewData["Title"] = "AspiraHub — Career Readiness for Students";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/landing.css" />
+
+<div class="landing">
+
+    <!-- ══════════════ NAV ══════════════ -->
+    <nav class="landing-nav">
+        <div class="landing-nav-row">
+            <a class="landing-brand" href="#home">
+                <img src="/images/logo.png" alt="AspiraHub" onerror="this.style.display='none'" />
+                <span>AspiraHub</span>
+            </a>
+
+            <div class="landing-nav-links">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#start">Start Your Journey</a>
+            </div>
+
+            <div class="landing-nav-actions">
+                <a class="nav-signin" asp-action="Login">Sign In</a>
+                <a class="btn btn-primary" asp-action="ChooseRole">Start Your Journey</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══════════════ HOME / HERO ══════════════ -->
+    <section class="hero" id="home">
+        <div class="landing-shell hero-grid">
+
+            <div class="hero-copy reveal">
+                <span class="eyebrow">Career readiness, built for students</span>
+                <h1>Turn your degree into a <em>plan</em>, not a guess.</h1>
+                <p class="lede">
+                    AspiraHub builds a personal roadmap from your field of study, tracks the
+                    skills you're still missing, and connects you to real job openings that
+                    match — your university, your semester, and your career, in one place.
+                </p>
+
+                <div class="hero-actions">
+                    <a class="btn btn-primary" asp-action="ChooseRole">Start Your Journey</a>
+                    <a class="link-quiet" asp-action="Login">Already have an account? Sign in</a>
+                </div>
+
+                <div class="stat-ledger">
+                    <div class="stat">
+                        <span class="n">12,400+</span>
+                        <span class="l">Students</span>
+                    </div>
+                    <div class="stat">
+                        <span class="n">830+</span>
+                        <span class="l">Companies</span>
+                    </div>
+                    <div class="stat">
+                        <span class="n">3,200+</span>
+                        <span class="l">Jobs Posted</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual reveal">
+                <div class="roadmap-preview">
+                    <div class="rp-head">
+                        <span class="rp-title">Software Engineering Roadmap</span>
+                        <span class="rp-tag">Semester 4</span>
+                    </div>
+
+                    <div class="rp-step done">
+                        <div class="rp-node"></div>
+                        <div class="rp-body">
+                            <div class="rp-stage">Completed</div>
+                            <div class="rp-name">Data Structures &amp; Algorithms</div>
+                            <div class="rp-desc">Core skill milestone verified</div>
+                        </div>
+                    </div>
+
+                    <div class="rp-step done">
+                        <div class="rp-node"></div>
+                        <div class="rp-body">
+                            <div class="rp-stage">Completed</div>
+                            <div class="rp-name">Database Systems</div>
+                            <div class="rp-desc">Linked to 4 matching job postings</div>
+                        </div>
+                    </div>
+
+                    <div class="rp-step current">
+                        <div class="rp-node"></div>
+                        <div class="rp-body">
+                            <div class="rp-stage">In Progress</div>
+                            <div class="rp-name">Skill Gap: System Design</div>
+                            <div class="rp-desc">3 recommended resources this week</div>
+                        </div>
+                    </div>
+
+                    <div class="rp-step">
+                        <div class="rp-node"></div>
+                        <div class="rp-body">
+                            <div class="rp-stage">Upcoming</div>
+                            <div class="rp-name">Internship Application Window</div>
+                            <div class="rp-desc">Opens next semester</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ══════════════ ABOUT ══════════════ -->
+    <section class="section" id="about">
+        <div class="landing-shell">
+            <div class="section-head reveal">
+                <span class="eyebrow">About AspiraHub</span>
+                <h2>Built around one question: what should I actually be doing right now?</h2>
+            </div>
+
+            <div class="about-grid">
+                <div class="about-copy reveal">
+                    <p>
+                        Most students only think seriously about their career in their final
+                        semester — by then, the skill gaps are expensive to fix. AspiraHub starts
+                        the conversation earlier, using your education level, degree program and
+                        semester to generate a roadmap you can actually follow, step by step.
+                    </p>
+                    <p>
+                        Every step connects to something real: course recommendations, a skill
+                        gap analysis measured against live job postings, and a job portal where
+                        companies list roles matched to your profile — not just your resume.
+                    </p>
+                </div>
+
+                <div class="pillars reveal">
+                    <div class="pillar">
+                        <h3>Career Intelligence</h3>
+                        <p>Explore and compare career paths based on your degree, interests and current skill set.</p>
+                    </div>
+                    <div class="pillar">
+                        <h3>Skill Gap Analysis</h3>
+                        <p>See exactly which skills stand between you and the roles you actually want.</p>
+                    </div>
+                    <div class="pillar">
+                        <h3>Personalized Roadmap</h3>
+                        <p>A semester-by-semester plan that adjusts as you complete milestones.</p>
+                    </div>
+                    <div class="pillar">
+                        <h3>Job Portal</h3>
+                        <p>Browse and apply to postings from companies actively hiring for your track.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ START YOUR JOURNEY ══════════════ -->
+    <section class="journey-band" id="start">
+        <div class="landing-shell reveal">
+            <span class="eyebrow">Get started</span>
+            <h2>Start your journey with us</h2>
+            <p>
+                Answer a few questions about your education and goals, and AspiraHub
+                builds your first roadmap in minutes — no guesswork required.
+            </p>
+            <div class="journey-actions">
+                <a class="btn btn-orange" asp-action="ChooseRole">Start Your Journey</a>
+                <a class="link-quiet" asp-action="Login">Sign in instead</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ FOOTER ══════════════ -->
+    <footer class="landing-footer">
+        <div class="landing-shell">
+            <div class="landing-footer-row">
+                <div>
+                    <div class="landing-footer-brand">
+                        <img src="/images/logo.png" alt="AspiraHub" onerror="this.style.display='none'" />
+                        <span>AspiraHub</span>
+                    </div>
+                    <div class="landing-footer-tag">Career readiness for students, from day one.</div>
+                </div>
+
+                <div class="landing-footer-links">
+                    <a href="#home">Home</a>
+                    <a href="#about">About</a>
+                    <a asp-action="Login">Sign In</a>
+                    <a asp-action="ChooseRole">Register</a>
+                </div>
+            </div>
+            <div class="landing-footer-copy">&copy; 2026 AspiraHub. All rights reserved.</div>
+        </div>
+    </footer>
+
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var items = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window) || items.length === 0) {
+                items.forEach(function (el) { el.classList.add('in'); });
+                return;
+            }
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in');
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+            items.forEach(function (el) { io.observe(el); });
+        })();
+    </script>
+}

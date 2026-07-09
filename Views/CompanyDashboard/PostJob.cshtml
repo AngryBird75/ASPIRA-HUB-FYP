@@ -1,0 +1,136 @@
+﻿@model AspiraHub.ViewModels.Dashboard.JobPostFormVM
+@{
+    ViewData["Title"] = Model.JobId.HasValue ? "Edit Job" : "Post a Job";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <div class="page-header">
+        <div class="page-header-title">@(Model.JobId.HasValue ? " Edit Job Posting" : " Post a New Job")</div>
+        <div class="page-header-sub">Fill in the details below. Fields marked * are required.</div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="section-block" style="border-color:rgba(224,87,91,.4);">
+            <ul style="color:#e0575b;margin:0;padding-left:18px;font-size:.85rem;">
+                @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@err.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form method="post" asp-action="PostJob">
+        <input type="hidden" asp-for="JobId" />
+
+        <div class="section-block">
+            <div class="form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div style="grid-column:1/-1;">
+                    <label class="field-label">Job Title *</label>
+                    <input asp-for="Title" placeholder="e.g. Frontend Developer Intern"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+
+                <div style="grid-column:1/-1;">
+                    <label class="field-label">Description</label>
+                    <textarea asp-for="Description" rows="5" placeholder="Role responsibilities, requirements, etc."
+                              style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;resize:vertical;"></textarea>
+                </div>
+
+                <div>
+                    <label class="field-label">Job Type</label>
+                    <select asp-for="JobType" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;">
+                        <option value="">Select type</option>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                        <option value="Internship">Internship</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Remote">Remote</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="field-label">Location</label>
+                    <input asp-for="Location" placeholder="e.g. Gujranwala, Punjab"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+
+                <div>
+                    <label class="field-label">Salary</label>
+                    <input asp-for="Salary" placeholder="e.g. 40,000 - 60,000 PKR"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+
+                <div>
+                    <label class="field-label">Working Hours</label>
+                    <input asp-for="JobTime" placeholder="e.g. 9 AM - 5 PM"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+
+                <div>
+                    <label class="field-label">Experience Required</label>
+                    <input asp-for="Experience" placeholder="e.g. 0-1 years / Fresh"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+
+                <div>
+                    <label class="field-label">Industry Type</label>
+                    <input asp-for="IndustryType" placeholder="e.g. Information Technology"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+
+                <div>
+                    <label class="field-label">Contact Email</label>
+                    <input asp-for="ContactEmail" placeholder="hr@company.com"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+
+                <div>
+                    <label class="field-label">Website</label>
+                    <input asp-for="Website" placeholder="https://company.com"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+
+                <div>
+                    <label class="field-label">Application Deadline</label>
+                    <input asp-for="Deadline" type="date"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <div class="section-title" style="margin-bottom:10px;"> Required Skills</div>
+            @if (!Model.AllSkills.Any())
+            {
+                <p style="color:var(--text2);font-size:.85rem;">No skills found in the catalog yet.</p>
+            }
+            else
+            {
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:280px;overflow-y:auto;">
+                    @foreach (var s in Model.AllSkills)
+                    {
+                        <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--text2);background:var(--field);padding:8px 10px;border-radius:8px;border:1px solid var(--border);cursor:pointer;">
+                            <input type="checkbox" name="SelectedSkillIds" value="@s.SkillId" checked="@s.Selected" />
+                            @s.Name
+                            @if (!string.IsNullOrEmpty(s.Category))
+                            {
+                                <span style="color:var(--text3);font-size:.7rem;">(@s.Category)</span>
+                            }
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn-sm btn-primary" style="padding:10px 24px;">
+                @(Model.JobId.HasValue ? "Save Changes" : "Post Job")
+            </button>
+            <a asp-action="MyJobs" class="btn-sm btn-outline" style="padding:10px 24px;">Cancel</a>
+        </div>
+    </form>
+</div>

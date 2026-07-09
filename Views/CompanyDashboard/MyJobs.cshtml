@@ -1,0 +1,137 @@
+﻿@model AspiraHub.ViewModels.Dashboard.CompanyJobsListVM
+@{
+    ViewData["Title"] = "My Job Posts";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <div class="page-header">
+        <div class="page-header-title"> My Job Postings</div>
+        <div class="page-header-sub">
+            @if (!Model.IsVerified)
+            {
+                <span style="color:#c9974a;">⏳ Your company is not verified yet — verification is done by Admin.</span>
+            }
+            else
+            {
+                <span> Your company is verified</span>
+            }
+        </div>
+    </div>
+
+    <div class="section-block">
+        <form method="get" asp-action="MyJobs" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <input type="text" name="search" value="@Model.Search" placeholder="Search by job title..."
+                   style="flex:1;min-width:220px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+
+            <select name="status" style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;">
+                <option value="All" selected="@(Model.StatusFilter == "All")">All Status</option>
+                <option value="Active" selected="@(Model.StatusFilter == "Active")">Active</option>
+                <option value="Closed" selected="@(Model.StatusFilter == "Closed")">Closed</option>
+            </select>
+
+            <button type="submit" class="btn-sm btn-primary"> Filter</button>
+            <a asp-action="MyJobs" class="btn-sm btn-outline">Reset</a>
+            <a asp-action="PostJob" class="btn-primary-sm" style="margin-left:auto;">+ Post New Job</a>
+        </form>
+    </div>
+
+    <div class="section-block">
+        @if (!Model.Jobs.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="1.8"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5M3 12.5h18"/></svg></div>
+                <p>No jobs match your filters</p>
+                <a asp-action="PostJob" class="btn-primary-sm">Post a Job</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Views</th>
+                            <th>Applications</th>
+                            <th>Deadline</th>
+                            <th style="min-width:220px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var j in Model.Jobs)
+                        {
+                            <tr id="job-row-@j.JobId">
+                                <td style="font-weight:600;">@j.Title</td>
+                                <td style="color:var(--text2);font-size:.8rem;">@j.JobType</td>
+                                <td style="color:var(--text2);font-size:.8rem;">@j.Location</td>
+                                <td>
+                                    <span class="badge @(j.Status == "Active" ? "badge-active" : "badge-closed")" id="job-status-@j.JobId">
+                                        @j.Status
+                                    </span>
+                                </td>
+                                <td style="color:var(--text2);">@j.Views</td>
+                                <td style="color:var(--text2);">@j.Applications</td>
+                                <td style="color:var(--text2);font-size:.8rem;">
+                                    @(j.Deadline.HasValue ? j.Deadline.Value.ToString("MMM dd, yyyy") : "—")
+                                </td>
+                                <td>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                        <a asp-action="PostJob" asp-route-id="@j.JobId" class="btn-sm btn-outline" style="padding:4px 12px;font-size:.72rem;">Edit</a>
+                                        <button onclick="toggleJobStatus(@j.JobId)"
+                                                style="padding:4px 12px;font-size:.72rem;border-radius:20px;cursor:pointer;border:1px solid;
+                                            @(j.Status == "Active" ? "background:rgba(224,87,91,.1);color:#e0575b;border-color:rgba(224,87,91,.25);" : "background:rgba(47,168,118,.1);color:#2fa876;border-color:rgba(47,168,118,.25);")">
+                                            @(j.Status == "Active" ? "Close" : "Reopen")
+                                        </button>
+                                        <button onclick="deleteJob(@j.JobId, '@j.Title.Replace("'", "\\'")')"
+                                                style="padding:4px 12px;font-size:.72rem;border-radius:20px;cursor:pointer;border:1px solid rgba(224,87,91,.4);background:rgba(224,87,91,.15);color:#e0575b;">
+                                             Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <a asp-action="MyJobs" asp-route-search="@Model.Search" asp-route-status="@Model.StatusFilter" asp-route-page="@p"
+                           class="btn-sm @(p == Model.Page ? "btn-primary" : "btn-outline")">@p</a>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleJobStatus(jobId) {
+            postJson('/CompanyDashboard/ToggleJobStatus', { jobId }).then(d => {
+                if (d.success) location.reload();
+                else if (!d._networkError) alert(d.message || 'Failed');
+            });
+        }
+
+        function deleteJob(jobId, title) {
+            if (!confirm('Permanently delete job "' + title + '" and all its applications? This cannot be undone.')) return;
+            postJson('/CompanyDashboard/DeleteJob', { jobId }).then(d => {
+                if (d.success) {
+                    var row = document.getElementById('job-row-' + jobId);
+                    if (row) row.remove();
+                } else if (!d._networkError) {
+                    alert(d.message || 'Could not delete this job.');
+                }
+            });
+        }
+    </script>
+}

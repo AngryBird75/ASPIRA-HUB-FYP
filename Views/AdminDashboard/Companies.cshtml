@@ -1,0 +1,127 @@
+﻿@model AspiraHub.ViewModels.Dashboard.AdminCompaniesListVM
+@{
+    ViewData["Title"] = "Manage Companies";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-header-title"> Manage Companies</div>
+        <div class="page-header-sub">Search, verify/unverify companies, and open a company's full profile</div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="section-block">
+        <form method="get" asp-action="Companies" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <input type="text" name="search" value="@Model.Search" placeholder="Search by company name or email..."
+                   style="flex:1;min-width:220px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+
+            <select name="verified" style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;">
+                <option value="All" selected="@(Model.VerifiedFilter == "All")">All Companies</option>
+                <option value="Verified" selected="@(Model.VerifiedFilter == "Verified")">Verified Only</option>
+                <option value="Unverified" selected="@(Model.VerifiedFilter == "Unverified")">Unverified Only</option>
+            </select>
+
+            <button type="submit" class="btn-sm btn-primary"> Filter</button>
+            <a asp-action="Companies" class="btn-sm btn-outline">Reset</a>
+            <span style="margin-left:auto;color:var(--text2);font-size:.8rem;">@Model.TotalCount company(ies) found</span>
+        </form>
+    </div>
+
+    <!-- COMPANIES TABLE -->
+    <div class="section-block">
+        @if (!Model.Companies.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/><path d="M10 21v-3h4v3"/></svg></div>
+                <p>No companies match your filters</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Email</th>
+                            <th>Industry</th>
+                            <th>Location</th>
+                            <th>Jobs Posted</th>
+                            <th>Verification</th>
+                            <th>Joined</th>
+                            <th style="min-width:200px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Companies)
+                        {
+                            <tr id="company-row-@c.CompanyId">
+                                <td style="font-weight:600;">
+                                    <a asp-action="CompanyDetail" asp-route-id="@c.CompanyId" style="color:var(--blue-lt);text-decoration:none;">
+                                        @c.CompanyName
+                                    </a>
+                                    @if (!c.IsActive)
+                                    {
+                                        <span style="margin-left:6px;font-size:.68rem;color:#e0575b;">(Inactive)</span>
+                                    }
+                                </td>
+                                <td style="color:var(--text2);font-size:.8rem;">@c.Email</td>
+                                <td style="color:var(--text2);font-size:.8rem;">@(c.Industry ?? "—")</td>
+                                <td style="color:var(--text2);font-size:.8rem;">@(c.Location ?? "—")</td>
+                                <td style="color:var(--text2);">@c.JobsCount</td>
+                                <td>
+                                    <span class="badge @(c.IsVerified ? "badge-active" : "badge-closed")" id="company-badge-@c.CompanyId">
+                                        @(c.IsVerified ? " Verified" : "⏳ Unverified")
+                                    </span>
+                                </td>
+                                <td style="color:var(--text2);font-size:.8rem;">@c.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                        <button onclick="toggleVerifyCompany(@c.CompanyId)"
+                                                style="padding:4px 12px;font-size:.72rem;border-radius:20px;cursor:pointer;border:1px solid;
+                                            @(c.IsVerified ? "background:rgba(224,87,91,.1);color:#e0575b;border-color:rgba(224,87,91,.25);" : "background:rgba(47,168,118,.1);color:#2fa876;border-color:rgba(47,168,118,.25);")"
+                                                id="company-verify-btn-@c.CompanyId">
+                                            @(c.IsVerified ? "Unverify" : " Verify")
+                                        </button>
+                                        <a asp-action="CompanyDetail" asp-route-id="@c.CompanyId" class="btn-sm btn-outline" style="padding:4px 12px;font-size:.72rem;">
+                                            View Profile
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PAGINATION -->
+            @if (Model.TotalPages > 1)
+            {
+                <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <a asp-action="Companies" asp-route-search="@Model.Search" asp-route-verified="@Model.VerifiedFilter" asp-route-page="@p"
+                           class="btn-sm @(p == Model.Page ? "btn-primary" : "btn-outline")">@p</a>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleVerifyCompany(companyId) {
+            postJson('/AdminDashboard/ToggleVerifyCompany', { companyId }).then(d => {
+                if (d.success) {
+                    location.reload();
+                } else if (!d._networkError) {
+                    alert(d.message || 'Failed to update verification status');
+                }
+            });
+        }
+    </script>
+}

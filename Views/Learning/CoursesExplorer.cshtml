@@ -1,0 +1,240 @@
+﻿@model AspiraHub.ViewModels.Learning.InstituteExplorerVM
+@{
+    ViewData["Title"] = "Courses Explorer";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<style>
+    .explorer-search {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+
+        .explorer-search input[type=text] {
+            flex: 1;
+            min-width: 220px;
+            background: var(--bg-field);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-size: .9rem;
+        }
+
+        .explorer-search button {
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+    .filter-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .filter-pill {
+        border: 1.5px solid var(--border);
+        border-radius: 20px;
+        padding: 7px 14px;
+        font-size: .78rem;
+        cursor: pointer;
+        background: var(--bg-field);
+        color: var(--text-2);
+    }
+
+        .filter-pill.active {
+            border-color: var(--blue);
+            background: var(--blue-dim);
+            color: var(--blue-lt);
+            font-weight: 700;
+        }
+
+    .inst-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 14px;
+    }
+
+    .inst-name {
+        font-weight: 800;
+        font-size: 1.05rem;
+        margin-bottom: 4px;
+    }
+
+    .inst-meta {
+        font-size: .78rem;
+        color: var(--text-2);
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+
+    .inst-badge {
+        font-size: .7rem;
+        background: var(--bg-field);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2px 10px;
+        color: var(--text-2);
+    }
+
+        .inst-badge.mode-online {
+            color: var(--blue-lt);
+            border-color: var(--border-blue);
+        }
+
+        .inst-badge.mode-physical {
+            color: var(--orange-lt);
+            border-color: var(--orange-dim);
+        }
+
+    .course-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: var(--bg-field);
+        border-radius: 10px;
+        margin-top: 6px;
+        font-size: .82rem;
+    }
+</style>
+
+<div class="dashboard-page">
+
+    <div class="dash-header">
+        <div class="dash-header-left">
+            <div>
+                <div class="dash-welcome">Learning</div>
+                <div class="dash-username">Courses & Institutes Explorer</div>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" asp-action="CoursesExplorer" class="explorer-search">
+        <input type="text" name="searchTerm" value="@Model.Filter.SearchTerm" placeholder="Search by institute or course name (e.g. Web Development)" />
+        <button type="submit"> Search</button>
+    </form>
+
+    <form method="get" asp-action="CoursesExplorer">
+        <input type="hidden" name="searchTerm" value="@Model.Filter.SearchTerm" />
+
+        <div style="margin-bottom:6px;font-size:.78rem;color:var(--text-2);"> City</div>
+        <div class="filter-row">
+            <label class="filter-pill @(string.IsNullOrEmpty(Model.Filter.City) ? "active" : "")">
+                <input type="radio" name="city" value="" style="display:none;" onchange="this.form.submit()" checked="@(string.IsNullOrEmpty(Model.Filter.City))" /> All Cities
+            </label>
+            @foreach (var c in Model.AvailableCities)
+            {
+                <label class="filter-pill @(Model.Filter.City == c ? "active" : "")">
+                    <input type="radio" name="city" value="@c" style="display:none;" onchange="this.form.submit()" checked="@(Model.Filter.City == c)" /> @c
+                </label>
+            }
+        </div>
+
+        <div style="margin-bottom:6px;font-size:.78rem;color:var(--text-2);"> Mode</div>
+        <div class="filter-row">
+            <label class="filter-pill @(string.IsNullOrEmpty(Model.Filter.Mode) ? "active" : "")">
+                <input type="radio" name="mode" value="" style="display:none;" onchange="this.form.submit()" checked="@(string.IsNullOrEmpty(Model.Filter.Mode))" /> Any
+            </label>
+            @foreach (var m in new[] { "Online", "Physical", "Hybrid" })
+            {
+                <label class="filter-pill @(Model.Filter.Mode == m ? "active" : "")">
+                    <input type="radio" name="mode" value="@m" style="display:none;" onchange="this.form.submit()" checked="@(Model.Filter.Mode == m)" /> @m
+                </label>
+            }
+        </div>
+
+        <div style="margin-bottom:6px;font-size:.78rem;color:var(--text-2);"> Institute Type</div>
+        <div class="filter-row">
+            <label class="filter-pill @(string.IsNullOrEmpty(Model.Filter.Type) ? "active" : "")">
+                <input type="radio" name="type" value="" style="display:none;" onchange="this.form.submit()" checked="@(string.IsNullOrEmpty(Model.Filter.Type))" /> Any
+            </label>
+            @foreach (var t in Model.AvailableTypes)
+            {
+                <label class="filter-pill @(Model.Filter.Type == t ? "active" : "")">
+                    <input type="radio" name="type" value="@t" style="display:none;" onchange="this.form.submit()" checked="@(Model.Filter.Type == t)" /> @t
+                </label>
+            }
+        </div>
+    </form>
+
+    <div style="margin:16px 0 10px;font-size:.82rem;color:var(--text-2);">
+        @Model.Results.Count institutes found
+    </div>
+
+    @if (!Model.Results.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+            <p>No institutes matched. Try a different search or filter.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var inst in Model.Results)
+        {
+            <div class="inst-card">
+                <div class="inst-name">@inst.Name</div>
+                <div class="inst-meta">
+                    @if (!string.IsNullOrEmpty(inst.City))
+                    {
+                        <span class="inst-badge"> @inst.City</span>
+                    }
+                    @if (!string.IsNullOrEmpty(inst.Mode))
+                    {
+                        <span class="inst-badge @(inst.Mode == "Online" ? "mode-online" : "mode-physical")">
+                            @(inst.Mode == "Online" ? "" : inst.Mode == "Hybrid" ? "" : "") @inst.Mode
+                        </span>
+                    }
+                    @if (!string.IsNullOrEmpty(inst.Type))
+                    {
+                        <span class="inst-badge">@inst.Type</span>
+                    }
+                    @if (!string.IsNullOrEmpty(inst.Contact))
+                    {
+                        <span class="inst-badge"> @inst.Contact</span>
+                    }
+                </div>
+
+                @if (inst.Courses.Any())
+                {
+                    @foreach (var c in inst.Courses)
+                    {
+                        <div class="course-row">
+                            <div>
+                                <b>@c.CourseName</b>
+                                @if (!string.IsNullOrEmpty(c.Duration))
+                                {
+                                    <span style="color:var(--text-2);"> · ⏱ @c.Duration</span>
+                                }
+                            </div>
+                            <div style="color:var(--orange-lt);font-weight:700;">@c.Fee</div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div style="font-size:.78rem;color:var(--text-2);margin-top:8px;">No courses listed yet for this institute.</div>
+                }
+
+                @if (!string.IsNullOrEmpty(inst.Website))
+                {
+                    <a href="@inst.Website" target="_blank" class="btn-primary" style="font-size:.75rem;padding:7px 14px;display:inline-block;margin-top:10px;">Visit Website →</a>
+                }
+            </div>
+        }
+    }
+
+</div>

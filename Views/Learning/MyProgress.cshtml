@@ -1,0 +1,52 @@
+﻿@model AspiraHub.ViewModels.Learning.MyLearningProgressVM
+@{
+    ViewData["Title"] = "My Progress";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+    <div class="dash-header">
+        <div class="dash-header-left">
+            <div>
+                <div class="dash-welcome">Learning</div>
+                <div class="dash-username">My Progress</div>
+            </div>
+        </div>
+        <div class="dash-header-right">
+            <a asp-controller="StudentDashboard" asp-action="Index" class="logout-btn">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="quick-stats">
+        <div class="stat-card blue">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-1.6-1-4-1.6-6.5-1.6a1 1 0 0 0-1 1v11.6a1 1 0 0 0 1 1c2.5 0 4.9.6 6.5 1.6 1.6-1 4-1.6 6.5-1.6a1 1 0 0 0 1-1V5.9a1 1 0 0 0-1-1c-2.5 0-4.9.6-6.5 1.6Z"/><path d="M12 6.5V19"/></svg></div>
+            <div class="stat-val">@Model.CoursesInProgress</div>
+            <div class="stat-label">Courses In Progress</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.3 2.6 2.6 5.4-5.8"/></svg></div>
+            <div class="stat-val">@Model.CoursesCompleted</div>
+            <div class="stat-label">Courses Completed</div>
+        </div>
+        <div class="stat-card teal">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h6a4 4 0 0 0 4-4V9.5"/></svg></div>
+            <div class="stat-val">@Model.TotalRoadmaps</div>
+            <div class="stat-label">Total Roadmaps</div>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <div class="progress-wrap">
+            <div class="progress-label">
+                Roadmap Steps Completed
+                <span class="progress-pct">@Model.OverallProgressPercent%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width:@Model.OverallProgressPercent%"></div>
+            </div>
+            <div style="font-size:.78rem; color:var(--text-2); margin-top:8px;">
+                @Model.RoadmapStepsDone / @Model.RoadmapStepsTotal steps completed
+            </div>
+        </div>
+    </div>
+</div>

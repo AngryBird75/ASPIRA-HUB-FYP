@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — AspiraHub</title>
+    <meta name="description" content="AspiraHub turns your degree into a plan — personalized career roadmaps, skill-gap analysis and a job portal built for students." />
+    <link rel="icon" href="~/images/favicon.ico" />
+    <link rel="stylesheet" href="~/css/professional-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="ph-body">
+
+    <header class="ph-nav">
+        <div class="ph-nav-row">
+            <a class="ph-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="ph-brand-mark">A</span>
+                <span>AspiraHub</span>
+            </a>
+
+            <nav class="ph-nav-links">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="Auth" asp-action="Index">About</a>
+                <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </nav>
+
+            <div class="ph-nav-actions">
+                <a class="ph-link-quiet" asp-controller="Auth" asp-action="Login">Sign in</a>
+                <a class="ph-btn ph-btn-primary" asp-controller="Auth" asp-action="ChooseRole">Start Your Journey</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="ph-footer">
+        <div class="ph-shell">
+            <div class="ph-footer-row">
+                <div>
+                    <div class="ph-footer-brand">
+                        <span class="ph-brand-mark">A</span>
+                        <span>AspiraHub</span>
+                    </div>
+                    <div class="ph-footer-tag">Career readiness for students, from day one.</div>
+                </div>
+                <div class="ph-footer-links">
+                    <a asp-controller="Home" asp-action="Index">Home</a>
+                    <a asp-controller="Auth" asp-action="Index">About</a>
+                    <a asp-controller="Auth" asp-action="Login">Sign in</a>
+                    <a asp-controller="Auth" asp-action="ChooseRole">Register</a>
+                    <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </div>
+            </div>
+            <div class="ph-footer-copy">&copy; 2026 AspiraHub. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

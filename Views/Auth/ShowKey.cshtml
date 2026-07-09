@@ -1,0 +1,56 @@
+﻿@{
+    ViewData["Title"] = "Your Unique Key";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="auth-card">
+
+    @Html.Partial("_StepBar", 0)
+
+    <p class="step-badge">Almost Done!</p>
+    <h2 class="auth-card-title">Your Unique Key</h2>
+
+    <div class="key-showcase">
+        <div class="key-glow"></div>
+        <div class="key-icon-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.5 12 19 4.5M16 8l2.5-2.5M19 4.5 21.5 7"/></svg></div>
+        <p class="key-label">Your Key</p>
+        <div class="key-value" id="theKey">@ViewBag.Key</div>
+        <p class="key-warning"> Save this key — you will need it to login!</p>
+        <button class="btn btn-outline btn-sm" onclick="copyKey()">
+             Copy Key
+        </button>
+    </div>
+
+    <div class="auth-form">
+        <div class="field-group">
+            <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20v-.8A5.2 5.2 0 0 1 10.2 14h3.6A5.2 5.2 0 0 1 19 19.2V20"/></svg></div>
+            <input type="text" id="sk_name" class="field-input" placeholder="Full Name" />
+        </div>
+        <div class="field-group">
+            <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></div>
+            <input type="password" id="sk_pass" class="field-input" placeholder="Create Password" />
+            <button type="button" class="eye-btn" onclick="toggleEye('sk_pass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div class="field-group">
+            <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></div>
+            <input type="password" id="sk_pass2" class="field-input" placeholder="Confirm Password" />
+            <button type="button" class="eye-btn" onclick="toggleEye('sk_pass2',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+    </div>
+
+    <a asp-action="Step1" class="btn btn-primary btn-full">
+        Let's Go 
+    </a>
+
+</div>
+
+@section Scripts {
+    <script>
+        function copyKey() {
+            const key = document.getElementById('theKey').textContent;
+            navigator.clipboard.writeText(key).then(() => {
+                showToast(' Key copied! Save it safely.');
+            });
+        }
+    </script>
+}

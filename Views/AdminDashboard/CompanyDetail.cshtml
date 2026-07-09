@@ -1,0 +1,123 @@
+﻿@model AspiraHub.ViewModels.Dashboard.AdminCompanyDetailVM
+@{
+    ViewData["Title"] = "Company Profile";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-header-title"> @Model.CompanyName</div>
+        <div class="page-header-sub">
+            <a asp-action="Companies" style="color:var(--blue-lt);text-decoration:none;">← Back to Companies</a>
+        </div>
+    </div>
+
+    <!-- PROFILE CARD -->
+    <div class="section-block">
+        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;">
+            <div style="width:80px;height:80px;border-radius:16px;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;overflow:hidden;">
+                @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                {
+                    <img src="@Model.LogoUrl" alt="@Model.CompanyName" style="width:100%;height:100%;object-fit:cover;" />
+                }
+                else
+                {
+                    <span></span>
+                }
+            </div>
+
+            <div style="flex:1;min-width:250px;">
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                    <span style="font-weight:700;font-size:1.1rem;">@Model.CompanyName</span>
+                    <span class="badge @(Model.IsVerified ? "badge-active" : "badge-closed")" id="detail-verify-badge">
+                        @(Model.IsVerified ? " Verified" : "⏳ Unverified")
+                    </span>
+                    <span class="badge @(Model.IsActive ? "badge-active" : "badge-closed")">
+                        @(Model.IsActive ? "Active Account" : "Deactivated")
+                    </span>
+                </div>
+                <div style="color:var(--text2);font-size:.85rem;margin-bottom:2px;"> @Model.Email</div>
+                <div style="color:var(--text2);font-size:.85rem;margin-bottom:2px;"> @(Model.Industry ?? "Industry not set")</div>
+                <div style="color:var(--text2);font-size:.85rem;margin-bottom:2px;"> @(Model.Location ?? "Location not set")</div>
+                @if (!string.IsNullOrWhiteSpace(Model.Website))
+                {
+                    <div style="color:var(--text2);font-size:.85rem;margin-bottom:2px;"> <a href="@Model.Website" target="_blank" style="color:var(--blue-lt);">@Model.Website</a></div>
+                }
+                <div style="color:var(--text2);font-size:.85rem;margin-bottom:2px;"> @(Model.EmployeeCount ?? "—") employees @(Model.FoundedYear != null ? $"• Founded {Model.FoundedYear}" : "")</div>
+                <div style="color:var(--text2);font-size:.8rem;"> @Model.UniqueKey • Joined @Model.CreatedAt.ToString("MMM dd, yyyy")</div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <button onclick="toggleVerifyCompany(@Model.CompanyId)" id="detail-verify-btn"
+                        style="padding:8px 18px;font-size:.8rem;border-radius:10px;cursor:pointer;border:1px solid;
+                    @(Model.IsVerified ? "background:rgba(224,87,91,.1);color:#e0575b;border-color:rgba(224,87,91,.25);" : "background:rgba(47,168,118,.1);color:#2fa876;border-color:rgba(47,168,118,.25);")">
+                    @(Model.IsVerified ? "Unverify Company" : " Verify Company")
+                </button>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);color:var(--text2);font-size:.85rem;line-height:1.6;">
+                @Model.Description
+            </div>
+        }
+    </div>
+
+    <!-- JOB POSTINGS -->
+    <div class="section-block">
+        <div style="font-weight:700;margin-bottom:12px;"> Job Postings (@Model.Jobs.Count)</div>
+
+        @if (!Model.Jobs.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="1.8"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5M3 12.5h18"/></svg></div>
+                <p>This company hasn't posted any jobs yet</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Views</th>
+                            <th>Applications</th>
+                            <th>Posted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var j in Model.Jobs)
+                        {
+                            <tr>
+                                <td style="font-weight:600;">@j.Title</td>
+                                <td><span class="badge @(j.Status == "Active" ? "badge-active" : "badge-closed")">@j.Status</span></td>
+                                <td style="color:var(--text2);">@j.Views</td>
+                                <td style="color:var(--text2);">@j.Applications</td>
+                                <td style="color:var(--text2);font-size:.8rem;">@j.PostedDate.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleVerifyCompany(companyId) {
+            postJson('/AdminDashboard/ToggleVerifyCompany', { companyId }).then(d => {
+                if (d.success) {
+                    location.reload();
+                } else if (!d._networkError) {
+                    alert(d.message || 'Failed to update verification status');
+                }
+            });
+        }
+    </script>
+}

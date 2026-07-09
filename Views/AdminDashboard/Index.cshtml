@@ -1,0 +1,711 @@
+@model AspiraHub.ViewModels.Dashboard.AdminDashboardVM
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-header-title">Admin Control Panel</div>
+        <div class="page-header-sub">Manage users, jobs, careers and platform settings</div>
+    </div>
+
+    <!-- PLATFORM STATS -->
+    <div class="stats-grid" id="stats-section">
+        <div class="stat-card blue" style="cursor:pointer;" onclick="window.location.href='/AdminDashboard/Users'">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 5 18.5V20"/><circle cx="9.5" cy="8" r="3.5"/><path d="M19 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15 4.6a3.5 3.5 0 0 1 0 6.8"/></svg></div>
+            <div class="stat-val">@Model.TotalUsers</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card green" style="cursor:pointer;" onclick="window.location.href='/AdminDashboard/Users?role=Student'">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 12 5l9.5 4.5-9.5 4.5-9.5-4.5Z"/><path d="M6.5 11.6v4.3c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6v-4.3"/><path d="M21.5 9.5v6"/></svg></div>
+            <div class="stat-val">@Model.TotalStudents</div>
+            <div class="stat-label">Students</div>
+        </div>
+        <div class="stat-card orange" style="cursor:pointer;" onclick="window.location.href='/AdminDashboard/Companies'">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/><path d="M10 21v-4h4v4"/></svg></div>
+            <div class="stat-val">@Model.TotalCompanies</div>
+            <div class="stat-label">Companies</div>
+        </div>
+        <div class="stat-card purple" style="cursor:pointer;" onclick="window.location.href='/AdminDashboard/Jobs'">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="1.8"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5"/><path d="M3 12h18"/></svg></div>
+            <div class="stat-val">@Model.TotalJobs</div>
+            <div class="stat-label">Jobs Posted</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v13a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20.5v-15A1.5 1.5 0 0 1 7 3.5Z"/><path d="M14 3.5V8h4"/><path d="M9.3 13.5l1.6 1.6 3.4-3.4"/></svg></div>
+            <div class="stat-val">@Model.TotalApplications</div>
+            <div class="stat-label">Applications</div>
+        </div>
+        <div class="stat-card teal">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2 13 13l-3.8 1.8L11 11Z"/></svg></div>
+            <div class="stat-val">@Model.TotalCareers</div>
+            <div class="stat-label">Careers</div>
+        </div>
+        <div class="stat-card pink">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h5.5L11 21l8-11h-5.5L13 3Z"/></svg></div>
+            <div class="stat-val">@Model.TotalSkills</div>
+            <div class="stat-label">Skills</div>
+        </div>
+        <div class="stat-card" style="border-color:rgba(234,179,8,.3);">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4a1 1 0 0 0 1 1h2l1 5h2l-1-5h2l8 4V6l-8 4H4a1 1 0 0 0-1 1Z"/></svg></div>
+            <div class="stat-val" style="color:#dcae68;">@Model.ActiveAnnouncements</div>
+            <div class="stat-label">Announcements</div>
+        </div>
+    </div>
+
+    <!-- USER DISTRIBUTION -->
+    <div class="section-block" id="distribution-section">
+        <div class="section-title">
+            <span class="section-title-bar"></span>
+            User Distribution
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+            @{
+                var total = Model.TotalUsers > 0 ? Model.TotalUsers : 1;
+            }
+            <div style="display:flex;align-items:center;gap:14px;">
+                <span style="width:110px;font-size:.82rem;color:var(--text2);display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 12 5l9.5 4.5-9.5 4.5-9.5-4.5Z"/><path d="M6.5 11.6v4.3c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6v-4.3"/></svg>Students</span>
+                <div style="flex:1;height:10px;background:var(--field);border-radius:10px;overflow:hidden;border:1px solid var(--border);">
+                    <div style="height:100%;width:@(Model.StudentCount * 100 / total)%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));border-radius:10px;transition:width .8s;"></div>
+                </div>
+                <span style="width:30px;text-align:right;font-size:.82rem;font-weight:700;color:var(--blue-lt);">@Model.StudentCount</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;">
+                <span style="width:110px;font-size:.82rem;color:var(--text2);display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2"/></svg>Companies</span>
+                <div style="flex:1;height:10px;background:var(--field);border-radius:10px;overflow:hidden;border:1px solid var(--border);">
+                    <div style="height:100%;width:@(Model.CompanyCount * 100 / total)%;background:linear-gradient(90deg,var(--orange),var(--orange-lt));border-radius:10px;transition:width .8s;"></div>
+                </div>
+                <span style="width:30px;text-align:right;font-size:.82rem;font-weight:700;color:var(--orange-lt);">@Model.CompanyCount</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;">
+                <span style="width:110px;font-size:.82rem;color:var(--text2);display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6v6c0 4.2 3 7.4 7 8.5 4-1.1 7-4.3 7-8.5V6Z"/></svg>Admins</span>
+                <div style="flex:1;height:10px;background:var(--field);border-radius:10px;overflow:hidden;border:1px solid var(--border);">
+                    <div style="height:100%;width:@(Model.AdminCount * 100 / total)%;background:linear-gradient(90deg,var(--purple),#c4b5fd);border-radius:10px;transition:width .8s;"></div>
+                </div>
+                <span style="width:30px;text-align:right;font-size:.82rem;font-weight:700;color:var(--purple);">@Model.AdminCount</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER / BUSINESS ANALYTICS -->
+    <div class="section-block" id="analytics-section">
+        <div class="section-title">
+            <span class="section-title-bar"></span>
+            Customer &amp; Business Analytics
+        </div>
+        <div style="color:var(--text2);font-size:.8rem;margin-bottom:16px;">
+            Live metrics computed from platform data (last 30 days vs. prior accounts, and last 6 months for trends).
+        </div>
+        <style>
+            .metric-formula {
+                font-family: 'Consolas','Courier New',monospace;
+                font-size: .72rem;
+                background: var(--blue-dim);
+                color: var(--blue-lt);
+                border: 1px solid var(--border2);
+                border-radius: 8px;
+                padding: 6px 10px;
+                margin: 8px 0;
+                display: inline-block;
+                letter-spacing: .2px;
+            }
+            .metric-detail {
+                font-size: .74rem;
+                color: var(--text2);
+                line-height: 1.6;
+                border-top: 1px dashed var(--border);
+                padding-top: 8px;
+                margin-top: 4px;
+            }
+            .metric-card { display:flex; flex-direction:column; }
+            .section-block { scroll-margin-top: 90px; }
+            .stats-grid { scroll-margin-top: 90px; }
+        </style>
+
+        <!-- KPI CARDS -->
+        <div class="analytics-grid">
+
+            <!-- Conversion Rate -->
+            <div class="metric-card">
+                <div class="metric-head">
+                    <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>
+                    <span class="metric-name">Customer Conversion Rate</span>
+                </div>
+                <div class="metric-val" style="color:var(--blue-lt);">@Model.Analytics.ConversionRate.ToString("0.00")%</div>
+                <div class="metric-formula">Formula: (Converted Users ÷ Total Users) × 100</div>
+                <div class="metric-detail">
+                    @Model.Analytics.ConvertedStudents / @Model.Analytics.TotalStudents students applied to jobs (@Model.Analytics.StudentConversionRate.ToString("0.0")%)<br />
+                    @Model.Analytics.ConvertedCompanies / @Model.Analytics.TotalCompanies companies posted jobs (@Model.Analytics.CompanyConversionRate.ToString("0.0")%)
+                </div>
+            </div>
+
+            <!-- Retention Rate -->
+            <div class="metric-card">
+                <div class="metric-head">
+                    <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 0 1 14.5-6"/><path d="M20.5 12a8.5 8.5 0 0 1-14.5 6"/><path d="M18 3v3.5h-3.5"/><path d="M6 21v-3.5h3.5"/></svg></span>
+                    <span class="metric-name">Customer Retention Rate</span>
+                </div>
+                <div class="metric-val" style="color:var(--green);">@Model.Analytics.RetentionRate.ToString("0.00")%</div>
+                <div class="metric-formula">Formula: (Retained Users ÷ Users at Period Start) × 100</div>
+                <div class="metric-detail">
+                    @Model.Analytics.RetainedUsers / @Model.Analytics.UsersAtPeriodStart accounts (created 30+ days ago) still active today
+                </div>
+            </div>
+
+            <!-- Churn Rate -->
+            <div class="metric-card">
+                <div class="metric-head">
+                    <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l7 7 4-4 7 8"/><path d="M15 18h6v-6"/></svg></span>
+                    <span class="metric-name">Churn Rate</span>
+                </div>
+                <div class="metric-val" style="color:var(--red);">@Model.Analytics.ChurnRate.ToString("0.00")%</div>
+                <div class="metric-formula">Formula: 100% − Retention Rate = (Churned Users ÷ Users at Period Start) × 100</div>
+                <div class="metric-detail">
+                    @Model.Analytics.ChurnedUsersLast30Days / @Model.Analytics.UsersAtPeriodStart older accounts deactivated
+                </div>
+            </div>
+
+            <!-- CPA -->
+            <div class="metric-card">
+                <div class="metric-head">
+                    <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v19"/><path d="M17 6.8c0-1.8-2-2.8-5-2.8s-5 1.1-5 3c0 2 2 2.6 5 3.2s5 1.2 5 3.2c0 1.9-2 3-5 3s-5-1-5-2.9"/></svg></span>
+                    <span class="metric-name">Customer Acquisition Cost (CPA)</span>
+                </div>
+                <div class="metric-val" style="color:var(--orange-lt);">Rs. @Model.Analytics.CPA.ToString("N2")</div>
+                <div class="metric-formula">Formula: Total Marketing Spend ÷ New Customers Acquired</div>
+                <div class="metric-detail">
+                    Rs. @Model.Analytics.MarketingSpend.ToString("N0") ÷ @Model.Analytics.NewCustomersLast30Days new signups (last 30 days)
+                </div>
+            </div>
+
+            <!-- CLV -->
+            <div class="metric-card">
+                <div class="metric-head">
+                    <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12l3 5.5-9 11.5-9-11.5Z"/><path d="M3 9h18M9 3.5 12 9l-2 11M15 3.5 12 9l2 11"/></svg></span>
+                    <span class="metric-name">Customer Lifetime Value (CLV)</span>
+                </div>
+                <div class="metric-val" style="color:var(--purple);">Rs. @Model.Analytics.CLV.ToString("N2")</div>
+                <div class="metric-formula">Formula: Avg Revenue/Customer × Avg Customer Lifespan (months)</div>
+                <div class="metric-detail">
+                    Rs. @Model.Analytics.AvgRevenuePerCustomer.ToString("N0") × @Model.Analytics.AvgCustomerLifespanMonths.ToString("0.0") months
+                    <span style="color:var(--text3);">(Lifespan = 1 ÷ Monthly Churn Rate)</span>
+                </div>
+            </div>
+
+            <!-- Assumptions editor -->
+            <div class="metric-card" style="border-style:dashed;">
+                <div class="metric-head">
+                    <span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v19"/><path d="M17 6.8c0-1.8-2-2.8-5-2.8s-5 1.1-5 3c0 2 2 2.6 5 3.2s5 1.2 5 3.2c0 1.9-2 3-5 3s-5-1-5-2.9"/></svg></span>
+                    <span class="metric-name">CPA / CLV Assumptions</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+                    <label style="font-size:.72rem;color:var(--text2);">Marketing Spend (Rs., last 30 days)</label>
+                    <input type="number" min="0" step="100" id="marketingSpendInput" value="@Model.Analytics.MarketingSpend"
+                           style="padding:8px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-size:.82rem;outline:none;" />
+                    <label style="font-size:.72rem;color:var(--text2);">Avg Revenue per Customer (Rs.)</label>
+                    <input type="number" min="0" step="50" id="avgRevenueInput" value="@Model.Analytics.AvgRevenuePerCustomer"
+                           style="padding:8px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-size:.82rem;outline:none;" />
+                    <button class="btn-sm btn-primary" onclick="saveMetricsSettings()" style="align-self:flex-start;margin-top:4px;">Save &amp; Recalculate</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS -->
+        <div class="charts-grid">
+            <div class="chart-box">
+                <div class="chart-title">New Signups (Last 6 Months)</div>
+                <canvas id="signupsChart" height="220"></canvas>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">Job Applications Trend (Conversions)</div>
+                <canvas id="applicationsChart" height="220"></canvas>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">Retention vs Churn</div>
+                <canvas id="retentionChart" height="220"></canvas>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">Conversion: Students vs Companies</div>
+                <canvas id="conversionChart" height="220"></canvas>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">CPA vs CLV (Rs.)</div>
+                <canvas id="cpaClvChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- CAREERS & ROADMAPS -->
+    <div class="section-block" id="careers-section">
+        <div class="section-header-row">
+            <div class="section-title">
+                <span class="section-title-bar"></span>
+                Careers &amp; Roadmaps
+            </div>
+            <div style="display:flex;gap:10px;">
+                <span class="badge badge-blue">@Model.TotalCareers Careers</span>
+                <span class="badge badge-blue">@Model.TotalRoadmapTemplates Roadmap Templates</span>
+                <span class="badge badge-active">@Model.ActiveRoadmapTemplates Active</span>
+            </div>
+        </div>
+        <div style="color:var(--text2);font-size:.8rem;margin-bottom:16px;">
+            Careers currently in the catalog, the skills mapped to each, and how many roadmap templates guide students toward them.
+        </div>
+
+        @if (!Model.Careers.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4.2l1.4 2.6h5.8L16.3 12h4.2"/><path d="M5 6.2h14L21 12v5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17V12Z"/></svg></div>
+                <p>No careers added yet</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Career</th>
+                            <th>Demand</th>
+                            <th>Scope</th>
+                            <th>Avg. Salary</th>
+                            <th>Mapped Skills</th>
+                            <th>Roadmap Templates</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Careers)
+                        {
+                            <tr>
+                                <td style="font-weight:600;">@c.Title</td>
+                                <td>
+                                    <span class="badge @(c.DemandLevel == "High" ? "badge-active" : "badge-blue")">@c.DemandLevel</span>
+                                </td>
+                                <td style="color:var(--text2);font-size:.8rem;">@c.Scope</td>
+                                <td style="color:var(--text2);">@(c.AverageSalary.HasValue ? "Rs. " + c.AverageSalary.Value.ToString("N0") : "—")</td>
+                                <td style="color:var(--blue-lt);">@c.SkillsCount</td>
+                                <td style="color:var(--purple);">@c.RoadmapTemplatesCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="charts-grid" style="margin-top:18px;">
+                <div class="chart-box">
+                    <div class="chart-title">Roadmap Templates per Career</div>
+                    <canvas id="careerRoadmapsChart" height="220"></canvas>
+                </div>
+                <div class="chart-box">
+                    <div class="chart-title">Mapped Skills per Career</div>
+                    <canvas id="careerSkillsChart" height="220"></canvas>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div class="section-block" id="announcements-section">
+        <div class="section-header-row">
+            <div class="section-title">
+                <span class="section-title-bar"></span>
+                Announcements
+            </div>
+            <button class="btn-sm btn-primary" onclick="toggleAnnForm()">+ New</button>
+        </div>
+
+        <!-- Add form -->
+        <div id="annForm" style="display:none;background:var(--field);border:1px solid var(--border);border-radius:14px;padding:1.2rem;margin-bottom:1rem;display:none;">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <input type="text" id="annTitle" placeholder="Announcement Title"
+                       style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-size:.85rem;outline:none;" />
+                <textarea id="annContent" rows="3" placeholder="Content..."
+                          style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-size:.85rem;outline:none;resize:vertical;"></textarea>
+                <select id="annRole"
+                        style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-size:.85rem;outline:none;">
+                    <option value="">All Users</option>
+                    <option value="Student">Students Only</option>
+                    <option value="Company">Companies Only</option>
+                </select>
+                <button class="btn-sm btn-primary" onclick="submitAnn()" style="align-self:flex-start;">Publish</button>
+            </div>
+        </div>
+
+        @if (!Model.Announcements.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4.2l1.4 2.6h5.8L16.3 12h4.2"/><path d="M5 6.2h14L21 12v5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17V12Z"/></svg></div>
+                <p>No announcements yet</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var ann in Model.Announcements)
+            {
+                <div class="announcement-card" style="border-left-color:var(--orange);">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                        <div class="ann-title">@ann.title</div>
+                        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+                            <span class="badge badge-blue">@(ann.target_role ?? "All")</span>
+                            <span class="badge @(ann.is_active ? "badge-active" : "badge-closed")">
+                                @(ann.is_active ? "Active" : "Inactive")
+                            </span>
+                            <button onclick="deleteAnn(@ann.announcement_id)"
+                                    style="padding:3px 10px;font-size:.7rem;background:rgba(224,87,91,.1);color:#e0575b;border:1px solid rgba(224,87,91,.25);border-radius:20px;cursor:pointer;">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                    <div class="ann-content">@ann.content</div>
+                    <div class="ann-date">@ann.published_at.ToString("MMM dd, yyyy")</div>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- RECENT USERS -->
+    <div class="section-block" id="users-section">
+        <div class="section-header-row">
+            <div class="section-title">
+                <span class="section-title-bar"></span>
+                Recent Users
+            </div>
+            <a asp-action="Users" class="btn-sm btn-primary">Manage All Users →</a>
+        </div>
+        <div class="table-wrap">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.RecentUsers)
+                    {
+                        <tr>
+                            <td style="font-weight:600;">@user.Name</td>
+                            <td style="color:var(--text2);font-size:.8rem;">@user.Email</td>
+                            <td><span class="badge badge-blue">@user.Role</span></td>
+                            <td>
+                                <span class="badge @(user.IsActive ? "badge-active" : "badge-closed")">
+                                    @(user.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td style="color:var(--text2);font-size:.8rem;">@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <button onclick="toggleUser(@user.UserId)"
+                                        style="padding:4px 12px;font-size:.72rem;border-radius:20px;cursor:pointer;border:1px solid;
+                                    @(user.IsActive ? "background:rgba(224,87,91,.1);color:#e0575b;border-color:rgba(224,87,91,.25);" : "background:rgba(47,168,118,.1);color:#2fa876;border-color:rgba(47,168,118,.25);")">
+                                    @(user.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- RECENT JOBS -->
+    <div class="section-block" id="jobs-section">
+        <div class="section-header-row">
+            <div class="section-title">
+                <span class="section-title-bar"></span>
+                Recent Job Postings
+            </div>
+            <a asp-action="Jobs" class="btn-sm btn-primary">Manage All Jobs →</a>
+        </div>
+        <div class="table-wrap">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Company</th>
+                        <th>Status</th>
+                        <th>Applications</th>
+                        <th>Posted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var job in Model.RecentJobs)
+                    {
+                        <tr>
+                            <td style="font-weight:600;">@job.Title</td>
+                            <td style="color:var(--blue-lt);">@job.Company</td>
+                            <td>
+                                <span class="badge @(job.Status == "Active" ? "badge-active" : "badge-closed")">
+                                    @job.Status
+                                </span>
+                            </td>
+                            <td style="color:var(--text2);">@job.Applications</td>
+                            <td style="color:var(--text2);font-size:.8rem;">@job.PostedDate.ToString("MMM dd, yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGS -->
+    <div class="section-block" id="logs-section">
+        <div class="section-title">
+            <span class="section-title-bar"></span>
+            Activity Logs
+        </div>
+        @if (!Model.RecentLogs.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4.2l1.4 2.6h5.8L16.3 12h4.2"/><path d="M5 6.2h14L21 12v5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17V12Z"/></svg></div>
+                <p>No activity logs yet</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var log in Model.RecentLogs)
+            {
+                <div style="padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--field);margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;">
+                    <span style="font-weight:700;color:var(--blue-lt);">@log.action</span>
+                    @if (!string.IsNullOrEmpty(log.target_table))
+                    {
+                        <span style="color:var(--orange-lt);">→ @log.target_table</span>
+                    }
+                    @if (!string.IsNullOrEmpty(log.details))
+                    {
+                        <span style="color:var(--text2);">: @log.details</span>
+                    }
+                    <span style="margin-left:auto;color:var(--text3);font-size:.7rem;">@log.created_at.ToString("MMM dd, hh:mm tt")</span>
+                </div>
+            }
+        }
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+    <script>
+        // ── Analytics: save CPA/CLV assumptions ──
+        function saveMetricsSettings(){
+            var marketingSpend = parseFloat(document.getElementById('marketingSpendInput').value) || 0;
+            var avgRevenuePerCustomer = parseFloat(document.getElementById('avgRevenueInput').value) || 0;
+            postJson('/AdminDashboard/UpdateMetricsSettings', {marketingSpend, avgRevenuePerCustomer}).then(d=>{
+                if(d.success) location.reload();
+                else if (!d._networkError) alert(d.message || 'Could not save settings');
+            });
+        }
+
+        // ── Analytics: charts ──
+        var chartTextColor = getComputedStyle(document.documentElement).getPropertyValue('--text2').trim() || '#97a1b5';
+        var gridColor = 'rgba(153,153,204,0.12)';
+        Chart.defaults.color = chartTextColor;
+        Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+
+        var monthLabels = @Html.Raw(Json.Serialize(Model.Analytics.MonthLabels));
+
+        new Chart(document.getElementById('signupsChart'), {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [
+                    { label: 'Students', data: @Html.Raw(Json.Serialize(Model.Analytics.NewStudentsPerMonth)), backgroundColor: '#4f6ef7' },
+                    { label: 'Companies', data: @Html.Raw(Json.Serialize(Model.Analytics.NewCompaniesPerMonth)), backgroundColor: '#c9974a' }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { grid: { color: gridColor } },
+                    y: { grid: { color: gridColor }, beginAtZero: true, ticks: { precision: 0 } }
+                },
+                plugins: { legend: { labels: { color: chartTextColor } } }
+            }
+        });
+
+        new Chart(document.getElementById('applicationsChart'), {
+            type: 'line',
+            data: {
+                labels: monthLabels,
+                datasets: [
+                    {
+                        label: 'Job Applications',
+                        data: @Html.Raw(Json.Serialize(Model.Analytics.ApplicationsPerMonth)),
+                        borderColor: '#2fa876',
+                        backgroundColor: 'rgba(47,168,118,0.15)',
+                        fill: true,
+                        tension: 0.35
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { grid: { color: gridColor } },
+                    y: { grid: { color: gridColor }, beginAtZero: true, ticks: { precision: 0 } }
+                },
+                plugins: { legend: { labels: { color: chartTextColor } } }
+            }
+        });
+
+        new Chart(document.getElementById('retentionChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Retained', 'Churned'],
+                datasets: [{
+                    data: [@Model.Analytics.RetentionRate.ToString("0.00"), @Model.Analytics.ChurnRate.ToString("0.00")],
+                    backgroundColor: ['#2fa876', '#e0575b']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom', labels: { color: chartTextColor } } }
+            }
+        });
+
+        new Chart(document.getElementById('conversionChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Students Converted', 'Companies Converted'],
+                datasets: [{
+                    data: [@Model.Analytics.ConvertedStudents, @Model.Analytics.ConvertedCompanies],
+                    backgroundColor: ['#4f6ef7', '#c9974a']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom', labels: { color: chartTextColor } } }
+            }
+        });
+
+        new Chart(document.getElementById('cpaClvChart'), {
+            type: 'bar',
+            data: {
+                labels: ['CPA (Cost per Acquisition)', 'CLV (Lifetime Value)'],
+                datasets: [{
+                    label: 'Rs.',
+                    data: [@Model.Analytics.CPA.ToString("0.00"), @Model.Analytics.CLV.ToString("0.00")],
+                    backgroundColor: ['#c9974a', '#7c93fb'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: 'y',
+                scales: {
+                    x: { grid: { color: gridColor }, beginAtZero: true },
+                    y: { grid: { color: gridColor } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        @if (Model.Careers.Any())
+        {
+            <text>
+        var careerLabels = @Html.Raw(Json.Serialize(Model.Careers.Select(c => c.Title)));
+
+        new Chart(document.getElementById('careerRoadmapsChart'), {
+            type: 'bar',
+            data: {
+                labels: careerLabels,
+                datasets: [{
+                    label: 'Roadmap Templates',
+                    data: @Html.Raw(Json.Serialize(Model.Careers.Select(c => c.RoadmapTemplatesCount))),
+                    backgroundColor: '#7c93fb',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { grid: { color: gridColor } },
+                    y: { grid: { color: gridColor }, beginAtZero: true, ticks: { precision: 0 } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        new Chart(document.getElementById('careerSkillsChart'), {
+            type: 'bar',
+            data: {
+                labels: careerLabels,
+                datasets: [{
+                    label: 'Mapped Skills',
+                    data: @Html.Raw(Json.Serialize(Model.Careers.Select(c => c.SkillsCount))),
+                    backgroundColor: '#2fa876',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { grid: { color: gridColor } },
+                    y: { grid: { color: gridColor }, beginAtZero: true, ticks: { precision: 0 } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+            </text>
+        }
+
+        // ── Sidebar scrollspy: highlight the nav item matching the section in view ──
+        (function () {
+            var sections = document.querySelectorAll('.dashboard-page [id]');
+            var navItems = document.querySelectorAll('.sidebar-nav .nav-item[href^="#"], .sidebar-nav .nav-item[href*="AdminDashboard#"]');
+            if (!sections.length || !navItems.length) return;
+
+            function setActive(id) {
+                navItems.forEach(function (a) {
+                    var target = a.getAttribute('href').split('#')[1];
+                    a.classList.toggle('active', target === id);
+                });
+            }
+
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) setActive(entry.target.id);
+                });
+            }, { rootMargin: '-45% 0px -45% 0px' });
+
+            sections.forEach(function (s) { observer.observe(s); });
+
+            if (location.hash) setActive(location.hash.substring(1));
+        })();
+
+        function toggleUser(userId){
+            postJson('/AdminDashboard/ToggleUser', {userId}).then(d=>{
+                if(d.success) location.reload();
+                else if (!d._networkError) alert(d.message || 'Could not update user');
+            });
+        }
+        var annFormOpen=false;
+        function toggleAnnForm(){
+            annFormOpen=!annFormOpen;
+            document.getElementById('annForm').style.display=annFormOpen?'block':'none';
+        }
+        function submitAnn(){
+            var title=document.getElementById('annTitle').value;
+            var content=document.getElementById('annContent').value;
+            var role=document.getElementById('annRole').value;
+            if(!title||!content){alert('Title and content required');return;}
+            postJson('/AdminDashboard/AddAnnouncement', {title,content,targetRole:role}).then(d=>{
+                if(d.success) location.reload();
+                else if (!d._networkError) alert(d.message || 'Could not publish announcement');
+            });
+        }
+        function deleteAnn(id){
+            if(!confirm('Delete this announcement?'))return;
+            postJson('/AdminDashboard/DeleteAnnouncement', {id}).then(d=>{
+                if(d.success) location.reload();
+                else if (!d._networkError) alert(d.message || 'Could not delete announcement');
+            });
+        }
+    </script>
+}

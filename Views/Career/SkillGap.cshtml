@@ -1,0 +1,122 @@
+﻿@model AspiraHub.ViewModels.Career.SkillGapVM
+@{
+    ViewData["Title"] = "Skill Gap Analysis";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <div class="dash-header">
+        <div class="dash-header-left">
+            <div>
+                <div class="dash-welcome">Career Intelligence</div>
+                <div class="dash-username">Skill Gap — @Model.CareerTitle</div>
+            </div>
+        </div>
+        <div class="dash-header-right">
+            <a asp-action="Explore" class="logout-btn">← Back</a>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <div class="profile-card-top">
+            <div>
+                <div class="profile-card-name">Match Score</div>
+                <div class="profile-card-sub">Based on your current skills</div>
+            </div>
+        </div>
+        <div class="progress-wrap">
+            <div class="progress-label">
+                Overall Match
+                <span class="progress-pct">@Model.MatchPercent%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width:@Model.MatchPercent%"></div>
+            </div>
+        </div>
+    </div>
+
+    <details class="section-block" style="cursor:pointer;">
+        <summary style="font-weight:700;font-size:.95rem;list-style:none;">
+             All Required Skills for @Model.CareerTitle (@(Model.HaveSkills.Count + Model.PartialSkills.Count + Model.MissingSkills.Count))
+        </summary>
+        <p style="font-size:12px;color:var(--text-2);margin:10px 0;">
+            Every skill this career looks for, in one list — regardless of whether you have it yet.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            @foreach (var s in Model.HaveSkills.Concat(Model.PartialSkills).Concat(Model.MissingSkills)
+                .OrderByDescending(s => s.ImportanceLevel == "Critical" ? 3 : s.ImportanceLevel == "High" ? 2 : 1))
+            {
+                <span class="badge badge-blue">@s.SkillName <span style="opacity:.65;">(@s.ImportanceLevel)</span></span>
+            }
+        </div>
+    </details>
+
+    <div class="section-block">
+        <div class="section-title"> Skills You Have (@Model.HaveSkills.Count)</div>
+        @if (!Model.HaveSkills.Any())
+        {
+            <div class="empty-state"><p>No matching skills yet.</p></div>
+        }
+        @foreach (var s in Model.HaveSkills)
+        {
+            <div class="stat-chip" style="margin-bottom:8px; display:inline-flex; margin-right:8px;">
+                <span class="stat-chip-label">@s.ImportanceLevel importance</span>
+                <span class="stat-chip-val">@s.SkillName (@s.CurrentLevel)</span>
+            </div>
+        }
+    </div>
+
+    @if (Model.PartialSkills.Any())
+    {
+        <div class="section-block">
+            <div class="section-title"> Level Up These (@Model.PartialSkills.Count)</div>
+            <p style="font-size:12px;color:var(--text-2);margin:-4px 0 10px;">
+                You have these, but not as deep as this career usually wants — worth building up further.
+            </p>
+            @foreach (var s in Model.PartialSkills)
+            {
+                <div class="stat-chip" style="margin-bottom:8px; display:inline-flex; margin-right:8px; border-color:rgba(201,151,74,.3);">
+                    <span class="stat-chip-label" style="color:#c9974a;">@s.ImportanceLevel importance</span>
+                    <span class="stat-chip-val">@s.SkillName (@s.CurrentLevel → @s.ExpectedLevel)</span>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="section-block">
+        <div class="section-title"> Missing Skills (@Model.MissingSkills.Count)</div>
+        @if (!Model.MissingSkills.Any())
+        {
+            <div class="empty-state"><p>Great! You have all the required skills.</p></div>
+        }
+        @foreach (var s in Model.MissingSkills)
+        {
+            <div class="stat-chip" style="margin-bottom:8px; display:inline-flex; margin-right:8px; border-color:rgba(224,87,91,.3);">
+                <span class="stat-chip-label" style="color:#e0575b;">@s.ImportanceLevel importance</span>
+                <span class="stat-chip-val">@s.SkillName</span>
+            </div>
+        }
+    </div>
+
+    @if (Model.SuggestedCourses.Any())
+    {
+        <div class="section-block">
+            <div class="section-title"> Suggested Next Steps</div>
+            @foreach (var sugg in Model.SuggestedCourses)
+            {
+                <div class="announcement-card">
+                    @if (sugg.CourseId.HasValue)
+                    {
+                        <a asp-controller="Learning" asp-action="CoursesExplorer" style="color:inherit;text-decoration:underline;">@sugg.Text</a>
+                    }
+                    else
+                    {
+                        @sugg.Text
+                    }
+                </div>
+            }
+        </div>
+    }
+
+</div>

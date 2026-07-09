@@ -1,0 +1,193 @@
+﻿@model AspiraHub.ViewModels.Dashboard.StudentProfileEditVM
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <div class="page-header">
+        <div class="page-header-title"> My Profile & Settings</div>
+        <div class="page-header-sub">Keep your skills and details up to date for better job matches and roadmap recommendations</div>
+    </div>
+
+    @if (TempData["ProfileSaved"] != null)
+    {
+        <div class="section-block" style="border-color:rgba(47,168,118,.4);color:#2fa876;font-size:.85rem;">
+             @TempData["ProfileSaved"]
+        </div>
+    }
+
+    <!-- OVERVIEW CARD -->
+    <div class="section-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+                <div style="font-weight:700;font-size:1.05rem;">@Model.Name</div>
+                <div style="color:var(--text2);font-size:.82rem;">@Model.Email</div>
+                <div style="color:var(--text2);font-size:.8rem;margin-top:2px;"> @Model.UniqueKey • @Model.EducationLevel</div>
+            </div>
+            <div style="text-align:right;min-width:160px;">
+                <div class="progress-label" style="justify-content:flex-end;gap:8px;">
+                    <span>Profile Completion</span><span class="progress-pct">@Model.ProfileCompletion%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:@Model.ProfileCompletion%"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BASIC INFO FORM -->
+    <form method="post" asp-action="Profile">
+        <div class="section-block">
+            <div class="section-title" style="margin-bottom:12px;"> Basic Information</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div>
+                    <label class="field-label">Phone</label>
+                    <input asp-for="Phone" placeholder="03xx-xxxxxxx"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">City</label>
+                    <input asp-for="City" placeholder="e.g. Gujranwala"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div style="grid-column:1/-1;">
+                    <label class="field-label">Bio</label>
+                    <textarea asp-for="Bio" rows="3" placeholder="A short line about yourself..."
+                              style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;resize:vertical;"></textarea>
+                </div>
+                <div>
+                    <label class="field-label">Field of Study</label>
+                    <input asp-for="FieldOfStudy" placeholder="e.g. Computer Science"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">Interests</label>
+                    <input asp-for="Interests" placeholder="e.g. Technology, Design"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">Career Goal</label>
+                    <input asp-for="Goal" placeholder="e.g. Become a Software Engineer"
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">Resume URL</label>
+                    <input asp-for="ResumeUrl" placeholder="https://..."
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+                <div>
+                    <label class="field-label">LinkedIn URL</label>
+                    <input asp-for="LinkedinUrl" placeholder="https://linkedin.com/in/..."
+                           style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+                </div>
+            </div>
+
+            <div style="margin-top:14px;padding:12px 14px;background:var(--field);border-radius:10px;border:1px solid var(--border);color:var(--text2);font-size:.8rem;">
+                 Education level, program, and university were set during onboarding and can't be changed here.
+                Currently: <strong>@Model.EducationLevel</strong>@(string.IsNullOrEmpty(Model.Program) ? "" : $" — {Model.Program}")@(string.IsNullOrEmpty(Model.UniversityName) ? "" : $" at {Model.UniversityName}")
+            </div>
+        </div>
+
+        <button type="submit" class="btn-sm btn-primary" style="padding:10px 24px;"> Save Changes</button>
+    </form>
+
+    <!-- SKILLS MANAGEMENT -->
+    <div class="section-block">
+        <div class="section-title" style="margin-bottom:12px;"> My Skills</div>
+
+        <div id="skill-error" style="display:none;color:#e0575b;font-size:.82rem;margin-bottom:10px;"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <input type="text" id="newSkillName" list="skillCatalogList" placeholder="Type to search a skill..."
+                   style="flex:1;min-width:200px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;" />
+            <datalist id="skillCatalogList">
+                @foreach (var s in Model.SkillCatalog)
+                {
+                    <option value="@s"></option>
+                }
+            </datalist>
+            <select id="newSkillLevel" style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;">
+                <option value="">Level</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+            <button type="button" onclick="addSkill()" class="btn-sm btn-primary">+ Add Skill</button>
+        </div>
+
+        <div id="skills-container">
+            @if (!Model.Skills.Any())
+            {
+                <div class="empty-state" id="noSkillsMsg">
+                    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.1 1.4-6.3-4.8-4.3 6.4-.6L12 3Z"/></svg></div>
+                    <p>No skills added yet — add your first one above!</p>
+                </div>
+            }
+            else
+            {
+                <div style="display:flex;flex-wrap:wrap;gap:8px;" id="skillsList">
+                    @foreach (var s in Model.Skills)
+                    {
+                        <div class="badge badge-blue" id="skill-@s.SkillId" style="display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:.8rem;">
+                             @s.SkillName <span style="opacity:.75;">(@s.ProficiencyLevel)</span>
+                            <button onclick="removeSkill(@s.SkillId)" style="background:none;border:none;color:inherit;cursor:pointer;font-size:.85rem;padding:0;">✕</button>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var VALID_SKILLS = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SkillCatalog.Select(s => s.ToLower())));
+
+        function addSkill() {
+            var nameInput = document.getElementById('newSkillName');
+            var name = nameInput.value.trim();
+            var level = document.getElementById('newSkillLevel').value;
+            var err = document.getElementById('skill-error');
+
+            if (!name || !level) {
+                err.style.display = 'block';
+                err.textContent = 'Please enter a skill name and select a level.';
+                return;
+            }
+            if (VALID_SKILLS.indexOf(name.toLowerCase()) === -1) {
+                err.style.display = 'block';
+                err.textContent = '"' + name + '" is not a recognized skill. Please pick a suggestion from the list.';
+                return;
+            }
+
+            fetch('/StudentDashboard/AddSkill', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ skillName: name, skillLevel: level })
+            }).then(r => r.json()).then(d => {
+                if (d.success) {
+                    location.reload();
+                } else {
+                    err.style.display = 'block';
+                    err.textContent = d.message || 'Could not add skill.';
+                }
+            });
+        }
+
+        function removeSkill(skillId) {
+            if (!confirm('Remove this skill from your profile?')) return;
+            fetch('/StudentDashboard/RemoveSkill', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ skillId })
+            }).then(r => r.json()).then(d => {
+                if (d.success) {
+                    var el = document.getElementById('skill-' + skillId);
+                    if (el) el.remove();
+                } else {
+                    alert(d.message || 'Could not remove skill.');
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,24 @@
+@model AspiraHub.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+
+<div style="max-width:520px;margin:80px auto;text-align:center;font-family:'Segoe UI',system-ui,sans-serif;color:#eef1f7;">
+    <div style="font-size:3rem;"></div>
+    <h1 style="font-size:1.6rem;margin:1rem 0 .5rem;">Something went wrong</h1>
+    <p style="color:#97a1b5;">
+        We hit an unexpected error while handling your request. It's been logged, and we're on it.
+    </p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p style="color:#616d83;font-size:.8rem;margin-top:1rem;">
+            Reference ID: <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <a href="/" style="display:inline-block;margin-top:1.5rem;padding:10px 22px;border-radius:20px;
+       background:linear-gradient(135deg,#4f6ef7,#4f6ef7);color:#fff;text-decoration:none;font-weight:600;">
+        ← Back to Home
+    </a>
+</div>

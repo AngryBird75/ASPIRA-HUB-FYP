@@ -1,0 +1,131 @@
+﻿@model AspiraHub.ViewModels.LoginVM
+@{
+    ViewData["Title"] = "Sign in";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="auth-shell login-shell">
+    <div class="login-grid">
+
+        <div class="login-brand-panel">
+            <a class="login-brand" asp-controller="Auth" asp-action="Index">
+                <span class="login-brand-mark">A</span>
+                <span>AspiraHub</span>
+            </a>
+
+            <h1 class="login-brand-headline">Pick up your roadmap right where you left it.</h1>
+            <p class="login-brand-sub">Your skill gaps, saved careers, courses and job applications — all waiting on the other side.</p>
+
+            <div class="login-panel-card">
+                <div class="lpc-row">
+                    <span class="lpc-dot lpc-dot-done"></span>
+                    <div>
+                        <div class="lpc-title">Database Systems</div>
+                        <div class="lpc-desc">Linked to 4 matching job postings</div>
+                    </div>
+                </div>
+                <div class="lpc-row">
+                    <span class="lpc-dot lpc-dot-current"></span>
+                    <div>
+                        <div class="lpc-title">Skill Gap: System Design</div>
+                        <div class="lpc-desc">3 recommended resources this week</div>
+                    </div>
+                </div>
+                <div class="lpc-row">
+                    <span class="lpc-dot"></span>
+                    <div>
+                        <div class="lpc-title">Internship window</div>
+                        <div class="lpc-desc">Opens next semester</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-form-panel">
+            <div class="auth-card">
+                <div class="auth-card-header">
+                    <div class="auth-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5-10 4.5-10-4.5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M21 9.5v6"/></svg></div>
+                    <div class="accent-line"></div>
+                    <h2 class="auth-card-title">Welcome back</h2>
+                    <p class="auth-card-sub">Sign in with your key or email</p>
+                </div>
+
+                <div asp-validation-summary="All" class="alert alert-error"></div>
+
+                @if (TempData["ResetSuccess"] != null)
+                {
+                    <div class="alert alert-success">@TempData["ResetSuccess"]</div>
+                }
+
+                <form asp-action="Login" method="post" class="auth-form">
+                    @Html.AntiForgeryToken()
+
+                    <div class="field-group">
+                        <span class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.5 12 19 4.5M16 8l2.5-2.5M19 4.5 21.5 7"/></svg></span>
+                        <input asp-for="LoginIdentifier" class="field-input" placeholder="Key or email (e.g. ASP-XXXX-XXXX)" autocomplete="username" />
+                        <span asp-validation-for="LoginIdentifier" class="field-error"></span>
+                    </div>
+
+                    <div class="field-group">
+                        <span class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></span>
+                        <input asp-for="Password" type="password" class="field-input" placeholder="Password" id="loginPassword" autocomplete="current-password" />
+                        <button type="button" class="eye-btn" onclick="toggleEye('loginPassword',this)" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <span asp-validation-for="Password" class="field-error"></span>
+                    </div>
+
+                    <div class="field-row">
+                        <label class="checkbox-wrap">
+                            <input asp-for="RememberMe" type="checkbox" class="checkbox" />
+                            <span class="checkbox-label">Remember me</span>
+                        </label>
+                        <a asp-action="ForgotPassword" class="forgot-link">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+                </form>
+
+                <div class="divider"><span>OR</span></div>
+                <p class="auth-switch">Don't have a key yet?</p>
+                <a asp-action="Step1" class="btn btn-outline btn-full">Start Your Journey</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .login-shell { padding: 2rem 1.5rem; }
+
+    .login-grid {
+        width: 100%;
+        max-width: 1040px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.05fr .95fr;
+        gap: 3.5rem;
+        align-items: center;
+    }
+
+    .login-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; margin-bottom: 2.5rem; }
+    .login-brand-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--blue), #6a5cf5); display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--font-body); font-weight: 800; font-size: .9rem; }
+
+    .login-brand-headline { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.2; letter-spacing: -.01em; color: var(--text); margin: 0 0 .9rem; max-width: 20ch; }
+    .login-brand-sub { font-size: .95rem; line-height: 1.6; color: var(--text2); max-width: 38ch; margin: 0 0 2.2rem; }
+
+    .login-panel-card { background: var(--card); border: 1px solid var(--border2); border-radius: 18px; padding: 1.4rem 1.5rem; box-shadow: var(--shadow); }
+    .lpc-row { display: flex; gap: 12px; padding: .7rem 0; }
+    .lpc-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+    .lpc-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; background: var(--field); border: 2px solid var(--text3); }
+    .lpc-dot-done { background: var(--teal); border-color: var(--teal); }
+    .lpc-dot-current { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-dim); }
+    .lpc-title { font-weight: 600; font-size: .87rem; color: var(--text); }
+    .lpc-desc { font-size: .78rem; color: var(--text2); margin-top: 2px; }
+
+    .login-form-panel { display: flex; justify-content: center; }
+
+    @@media (max-width: 900px) {
+        .login-grid { grid-template-columns: 1fr; gap: 2rem; }
+        .login-brand-panel { text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .login-panel-card { max-width: 420px; }
+    }
+</style>

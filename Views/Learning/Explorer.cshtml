@@ -1,0 +1,300 @@
+﻿@model AspiraHub.ViewModels.Learning.UniversityExplorerVM
+@{
+    ViewData["Title"] = "University Explorer";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<style>
+    .explorer-search {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+
+        .explorer-search input[type=text] {
+            flex: 1;
+            min-width: 220px;
+            background: var(--bg-field);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-size: .9rem;
+        }
+
+        .explorer-search button {
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+    .filter-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .filter-pill {
+        border: 1.5px solid var(--border);
+        border-radius: 20px;
+        padding: 7px 14px;
+        font-size: .78rem;
+        cursor: pointer;
+        background: var(--bg-field);
+        color: var(--text-2);
+    }
+
+        .filter-pill.active {
+            border-color: var(--blue);
+            background: var(--blue-dim);
+            color: var(--blue-lt);
+            font-weight: 700;
+        }
+
+    .uni-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+        gap: 14px;
+    }
+
+    .uni-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+    }
+
+    .uni-name {
+        font-weight: 800;
+        font-size: 1rem;
+        margin-bottom: 4px;
+    }
+
+    .uni-meta {
+        font-size: .78rem;
+        color: var(--text-2);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .uni-badge {
+        font-size: .7rem;
+        background: var(--bg-field);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2px 10px;
+        color: var(--text-2);
+    }
+
+    .uni-programs {
+        font-size: .78rem;
+        color: var(--text-2);
+        margin-bottom: 10px;
+        max-height: 40px;
+        overflow: hidden;
+    }
+
+    .uni-fee {
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--orange-lt);
+        margin-bottom: 10px;
+    }
+
+    .suggest-box {
+        margin-top: 24px;
+        background: var(--bg-field);
+        border: 1px dashed var(--border);
+        border-radius: 14px;
+        padding: 16px;
+    }
+
+        .suggest-box input, .suggest-box textarea {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-size: .85rem;
+            margin-bottom: 8px;
+        }
+
+    #suggestMsg {
+        font-size: .8rem;
+        color: var(--blue-lt);
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="dashboard-page">
+
+    <div class="dash-header">
+        <div class="dash-header-left">
+            <div>
+                <div class="dash-welcome">Learning</div>
+                <div class="dash-username">University Explorer</div>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" asp-action="Explorer" class="explorer-search">
+        <input type="text" name="searchTerm" value="@Model.Filter.SearchTerm" placeholder="Search by name, city, or program (e.g. Computer Science)" />
+        <button type="submit"> Search</button>
+    </form>
+
+    <form method="get" asp-action="Explorer" id="filterForm">
+        <input type="hidden" name="searchTerm" value="@Model.Filter.SearchTerm" />
+
+        <div style="margin-bottom:6px;font-size:.78rem;color:var(--text-2);"> City</div>
+        <div class="filter-row">
+            <label class="filter-pill @(string.IsNullOrEmpty(Model.Filter.City) ? "active" : "")">
+                <input type="radio" name="city" value="" style="display:none;" onchange="this.form.submit()" checked="@(string.IsNullOrEmpty(Model.Filter.City))" /> All Cities
+            </label>
+            @foreach (var c in Model.AvailableCities)
+            {
+                <label class="filter-pill @(Model.Filter.City == c ? "active" : "")">
+                    <input type="radio" name="city" value="@c" style="display:none;" onchange="this.form.submit()" checked="@(Model.Filter.City == c)" /> @c
+                </label>
+            }
+        </div>
+
+        <div style="margin-bottom:6px;font-size:.78rem;color:var(--text-2);"> Environment</div>
+        <div class="filter-row">
+            <label class="filter-pill @(string.IsNullOrEmpty(Model.Filter.Environment) ? "active" : "")">
+                <input type="radio" name="environment" value="" style="display:none;" onchange="this.form.submit()" checked="@(string.IsNullOrEmpty(Model.Filter.Environment))" /> Any
+            </label>
+            @foreach (var env in new[] { "Urban", "Suburban", "Rural" })
+            {
+                <label class="filter-pill @(Model.Filter.Environment == env ? "active" : "")">
+                    <input type="radio" name="environment" value="@env" style="display:none;" onchange="this.form.submit()" checked="@(Model.Filter.Environment == env)" /> @env
+                </label>
+            }
+        </div>
+
+        <div style="margin-bottom:6px;font-size:.78rem;color:var(--text-2);"> Sector</div>
+        <div class="filter-row">
+            <label class="filter-pill @(string.IsNullOrEmpty(Model.Filter.Type) ? "active" : "")">
+                <input type="radio" name="type" value="" style="display:none;" onchange="this.form.submit()" checked="@(string.IsNullOrEmpty(Model.Filter.Type))" /> Any
+            </label>
+            @foreach (var t in Model.AvailableTypes)
+            {
+                <label class="filter-pill @(Model.Filter.Type == t ? "active" : "")">
+                    <input type="radio" name="type" value="@t" style="display:none;" onchange="this.form.submit()" checked="@(Model.Filter.Type == t)" /> @t
+                </label>
+            }
+        </div>
+
+        <div style="margin-bottom:6px;font-size:.78rem;color:var(--text-2);"> Budget (per semester)</div>
+        <div class="filter-row">
+            <label class="filter-pill @(Model.Filter.MaxBudget == null ? "active" : "")">
+                <input type="radio" name="maxBudget" value="" style="display:none;" onchange="this.form.submit()" checked="@(Model.Filter.MaxBudget == null)" /> Any
+            </label>
+            @foreach (var b in new[] { 30000, 60000, 100000, 150000, 250000 })
+            {
+                <label class="filter-pill @(Model.Filter.MaxBudget == b ? "active" : "")">
+                    <input type="radio" name="maxBudget" value="@b" style="display:none;" onchange="this.form.submit()" checked="@(Model.Filter.MaxBudget == b)" /> Up to @b.ToString("N0")
+                </label>
+            }
+        </div>
+    </form>
+
+    <div style="margin:16px 0 10px;font-size:.82rem;color:var(--text-2);">
+        @Model.Results.Count universities found
+    </div>
+
+    @if (!Model.Results.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5-10 4.5-10-4.5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M21 9.5v6"/></svg></div>
+            <p>No universities matched your filters. Try widening your search, or suggest one below.</p>
+        </div>
+    }
+    else
+    {
+        <div class="uni-grid">
+            @foreach (var u in Model.Results)
+            {
+                <div class="uni-card">
+                    <div class="uni-name">@u.Name</div>
+                    <div class="uni-meta">
+                        <span class="uni-badge"> @u.Location</span>
+                        <span class="uni-badge"> @u.Environment</span>
+                        <span class="uni-badge"> @u.Type</span>
+                        @if (u.Ranking.HasValue)
+                        {
+                            <span class="uni-badge"> Rank #@u.Ranking</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(u.Programs))
+                    {
+                        <div class="uni-programs"> @u.Programs</div>
+                    }
+                    @if (u.AvgFeePerSemester.HasValue)
+                    {
+                        <div class="uni-fee"> ~PKR @u.AvgFeePerSemester.Value.ToString("N0") / semester</div>
+                    }
+                    @if (!string.IsNullOrEmpty(u.Website))
+                    {
+                        <a href="@u.Website" target="_blank" class="btn-primary" style="font-size:.78rem;padding:8px 14px;display:inline-block;">Visit Website →</a>
+                    }
+
+                    @if (!string.IsNullOrEmpty(u.Description))
+                    {
+                        <p style="font-size:.78rem;color:var(--text-2);margin-top:10px;">@u.Description</p>
+                    }
+                    @if (!string.IsNullOrEmpty(u.Facilities))
+                    {
+                        <div style="font-size:.76rem;color:var(--text-2);margin-top:6px;"> <b>Facilities:</b> @u.Facilities</div>
+                    }
+                    @if (u.AdmissionOpenDate.HasValue)
+                    {
+                        <div style="font-size:.76rem;color:var(--orange-lt);margin-top:6px;"> Admissions open: @u.AdmissionOpenDate.Value.ToString("MMM dd, yyyy")</div>
+                    }
+                    @if (!string.IsNullOrEmpty(u.ContactPhone) || !string.IsNullOrEmpty(u.ContactEmail))
+                    {
+                        <div style="font-size:.76rem;color:var(--text-2);margin-top:6px;">
+                            @if (!string.IsNullOrEmpty(u.ContactPhone))
+                            {
+                                <span> @u.ContactPhone&nbsp;&nbsp;</span>
+                            }
+                            @if (!string.IsNullOrEmpty(u.ContactEmail))
+                            {
+                                <span> @u.ContactEmail</span>
+                            }
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(u.MapLink))
+                    {
+                        <a href="@u.MapLink" target="_blank" style="font-size:.76rem;color:var(--blue-lt);display:block;margin-top:6px;"> View on Map</a>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Suggest a University (search didn't find one) -->
+    <div class="suggest-box">
+        <div style="font-weight:700;margin-bottom:8px;"> Couldn't find your university?</div>
+        @if (ViewBag.SuggestMsg != null)
+        {
+            <div id="suggestMsg">@ViewBag.SuggestMsg</div>
+        }
+        <form asp-action="SuggestUniversity" method="post">
+            @Html.AntiForgeryToken()
+            <input type="text" name="UniversityName" placeholder="University name" required maxlength="200" />
+            <input type="text" name="City" placeholder="City (optional)" maxlength="100" />
+            <textarea name="Note" placeholder="Any extra info (optional)" rows="2" maxlength="500"></textarea>
+            <button type="submit" class="btn-primary" style="font-size:.82rem;">Suggest This University</button>
+        </form>
+    </div>
+
+</div>

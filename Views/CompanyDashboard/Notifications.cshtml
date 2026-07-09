@@ -1,0 +1,70 @@
+﻿@model AspiraHub.ViewModels.Dashboard.CompanyNotificationsVM
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <div class="page-header">
+        <div class="page-header-title"> Notifications</div>
+        <div class="page-header-sub">@Model.UnreadCount unread notification(s)</div>
+    </div>
+
+    <div class="section-block">
+        @if (Model.UnreadCount > 0)
+        {
+            <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+                <button onclick="markAllRead()" class="btn-sm btn-outline">Mark all as read</button>
+            </div>
+        }
+
+        @if (!Model.Notifications.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0v4.2c0 .6.2 1.2.6 1.6l.9 1a1 1 0 0 1-.8 1.7H5.3a1 1 0 0 1-.8-1.7l.9-1c.4-.4.6-1 .6-1.6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div>
+                <p>No notifications yet</p>
+            </div>
+        }
+        else
+        {
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                @foreach (var n in Model.Notifications)
+                {
+                    <div id="notif-@n.notif_id" style="padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:@(!n.is_read ? "rgba(79,110,247,.08)" : "var(--field)");display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+                        <div>
+                            <div style="font-weight:600;font-size:.9rem;">
+                                @n.title
+                                @if (!n.is_read)
+                                {
+                                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue-lt);margin-left:6px;"></span>
+                                }
+                            </div>
+                            <div style="color:var(--text2);font-size:.82rem;margin-top:4px;">@n.body</div>
+                            <div style="color:var(--text3);font-size:.72rem;margin-top:6px;">@n.created_at.ToString("MMM dd, yyyy hh:mm tt")</div>
+                        </div>
+                        @if (!n.is_read)
+                        {
+                            <button onclick="markRead(@n.notif_id)" class="btn-sm btn-outline" style="padding:4px 10px;font-size:.7rem;white-space:nowrap;">Mark read</button>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function markRead(id) {
+            postJson('/CompanyDashboard/MarkNotificationRead', { id }).then(d => {
+                if (d.success) location.reload();
+            });
+        }
+        function markAllRead() {
+            postJson('/CompanyDashboard/MarkAllNotificationsRead', {}).then(d => {
+                if (d.success) location.reload();
+            });
+        }
+    </script>
+}

@@ -1,0 +1,118 @@
+﻿@model AspiraHub.ViewModels.Dashboard.CompanyApplicationsListVM
+@{
+    ViewData["Title"] = "Applications";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dashboard-page">
+
+    <div class="page-header">
+        <div class="page-header-title"> Job Applications</div>
+        <div class="page-header-sub">Review applications received across all your job postings</div>
+    </div>
+
+    <div class="section-block">
+        <form method="get" asp-action="Applications" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <select name="jobId" style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;min-width:200px;">
+                <option value="">All Jobs</option>
+                @foreach (var j in Model.JobOptions)
+                {
+                    <option value="@j.JobId" selected="@(Model.JobIdFilter == j.JobId)">@j.Title</option>
+                }
+            </select>
+
+            <select name="status" style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:.85rem;outline:none;">
+                <option value="All" selected="@(Model.StatusFilter == "All")">All Status</option>
+                <option value="Pending" selected="@(Model.StatusFilter == "Pending")">Pending</option>
+                <option value="Reviewed" selected="@(Model.StatusFilter == "Reviewed")">Reviewed</option>
+                <option value="Rejected" selected="@(Model.StatusFilter == "Rejected")">Rejected</option>
+            </select>
+
+            <button type="submit" class="btn-sm btn-primary"> Filter</button>
+            <a asp-action="Applications" class="btn-sm btn-outline">Reset</a>
+            <span style="margin-left:auto;color:var(--text2);font-size:.8rem;">@Model.TotalCount application(s) found</span>
+        </form>
+    </div>
+
+    <div class="section-block">
+        @if (!Model.Applications.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4.5l1.5 3h6l1.5-3H21"/><path d="M5.5 5.5h13l2.5 6.5v6a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18v-6Z"/></svg></div>
+                <p>No applications match your filters</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Job</th>
+                            <th>Status</th>
+                            <th>Applied</th>
+                            <th style="min-width:260px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Applications)
+                        {
+                            <tr id="app-row-@a.ApplicationId">
+                                <td>
+                                    <div style="font-weight:600;">@a.StudentName</div>
+                                    <div style="color:var(--text2);font-size:.75rem;">@a.StudentEmail</div>
+                                </td>
+                                <td style="color:var(--blue-lt);">@a.JobTitle</td>
+                                <td>
+                                    <span class="badge @(a.Status == "Pending" ? "badge-pending" : a.Status == "Reviewed" ? "badge-active" : "badge-closed")" id="app-status-@a.ApplicationId">
+                                        @a.Status
+                                    </span>
+                                </td>
+                                <td style="color:var(--text2);font-size:.8rem;">@a.AppliedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                        @if (!string.IsNullOrEmpty(a.ResumeUrl))
+                                        {
+                                            <a href="@a.ResumeUrl" target="_blank" class="btn-sm btn-outline" style="padding:4px 12px;font-size:.72rem;">Resume</a>
+                                        }
+                                        <button onclick="updateStatus(@a.ApplicationId, 'Reviewed')"
+                                                style="padding:4px 12px;font-size:.72rem;border-radius:20px;cursor:pointer;border:1px solid rgba(47,168,118,.25);background:rgba(47,168,118,.1);color:#2fa876;">
+                                             Mark Reviewed
+                                        </button>
+                                        <button onclick="updateStatus(@a.ApplicationId, 'Rejected')"
+                                                style="padding:4px 12px;font-size:.72rem;border-radius:20px;cursor:pointer;border:1px solid rgba(224,87,91,.25);background:rgba(224,87,91,.1);color:#e0575b;">
+                                             Reject
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <a asp-action="Applications" asp-route-jobId="@Model.JobIdFilter" asp-route-status="@Model.StatusFilter" asp-route-page="@p"
+                           class="btn-sm @(p == Model.Page ? "btn-primary" : "btn-outline")">@p</a>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateStatus(applicationId, status) {
+            postJson('/CompanyDashboard/UpdateApplicationStatus', { applicationId, status }).then(d => {
+                if (d.success) location.reload();
+                else if (!d._networkError) alert(d.message || 'Failed');
+            });
+        }
+    </script>
+}
